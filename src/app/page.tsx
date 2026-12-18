@@ -1,12 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Flower2, Scissors, Sparkles, Sparkle } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { demoBusiness } from "@/config/business";
 import { getServerI18n } from "@/i18n/server";
 import { localizeBusiness } from "@/i18n/localize-business";
 import { localizeProducts } from "@/i18n/localize-catalog";
 import { catalogService } from "@/services/catalog/catalog-service";
 import { BeautyHomeHero } from "@/components/storefront/beauty-home-hero";
+import { HomeServiceHighlights } from "@/components/storefront/home-service-highlights";
 import { GoogleReviewsSection } from "@/components/storefront/google-reviews-section";
 import { ProductCard } from "@/components/products/product-card";
 import { Button } from "@/components/ui/button";
@@ -21,54 +22,25 @@ export default async function Home() {
     <>
       <BeautyHomeHero business={b} />
 
-      <section className="bg-white py-12 lg:py-14">
-        <div className="container-site grid grid-cols-2 gap-8 md:grid-cols-4 md:gap-0">
-          <ServiceHighlight
-            icon={<Scissors className="text-[var(--primary)]" size={28} strokeWidth={1.25} />}
-            title={t("home.highlights.hair.title")}
-            body={t("home.highlights.hair.body")}
-          />
-          <div className="service-highlights__rule hidden md:block" aria-hidden />
-          <ServiceHighlight
-            icon={<Sparkles className="text-[var(--secondary)]" size={28} strokeWidth={1.25} />}
-            title={t("home.highlights.nails.title")}
-            body={t("home.highlights.nails.body")}
-          />
-          <div className="service-highlights__rule hidden md:block" aria-hidden />
-          <ServiceHighlight
-            icon={<Flower2 className="text-[var(--primary)]" size={28} strokeWidth={1.25} />}
-            title={t("home.highlights.beauty.title")}
-            body={t("home.highlights.beauty.body")}
-          />
-          <div className="service-highlights__rule hidden md:block" aria-hidden />
-          <ServiceHighlight
-            icon={<Sparkle className="text-[var(--secondary)]" size={28} strokeWidth={1.25} />}
-            title={t("home.highlights.team.title")}
-            body={t("home.highlights.team.body")}
-          />
-        </div>
-      </section>
-
-      <section className="home-section bg-surface">
-        <div className="container-site grid items-center gap-10 lg:grid-cols-2">
-          <div className="max-w-lg">
-            <h2 className="font-serif text-[36px] leading-tight text-foreground md:text-[42px]">
+      <section className="home-about-momentum home-section">
+        <div className="container-site grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
+          <div className="home-about-momentum__copy max-w-xl">
+            <h2 className="home-about-momentum__title">
               {t("home.aboutTitleLine1")}
               <br />
               {t("home.aboutTitleLine2")}
             </h2>
-            <span className="mt-4 inline-block h-0.5 w-16 bg-[var(--primary)]" aria-hidden />
-            <p className="mt-5 text-[15px] leading-7 text-muted-foreground">{b.description}</p>
-            <Button asChild variant="dark" className="mt-6 rounded-[var(--radius)] uppercase tracking-widest">
-              <Link href="/about">
-                {t("home.aboutCta")} <ArrowRight size={16} />
-              </Link>
-            </Button>
+            <span className="home-about-momentum__rule" aria-hidden />
+            <p className="home-about-momentum__body">{t("home.aboutBody")}</p>
+            <Link href="/about" className="home-about-momentum__cta">
+              {t("home.aboutCta")}
+              <ArrowRight size={16} aria-hidden />
+            </Link>
           </div>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-card)] bg-black">
+          <div className="home-about-momentum__media">
             <Image
-              src="/images/hero/model-05.png"
-              alt="Alejandro Labrador Beauty salon styling"
+              src="/images/home/about-salon-purple.jpg"
+              alt="Alejandro Labrador Beauty salon interior with purple accent lighting"
               fill
               className="object-cover object-center"
               sizes="(max-width: 1024px) 100vw, 50vw"
@@ -76,6 +48,8 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      <HomeServiceHighlights />
 
       <section className="stats-band">
         <div className="container-site grid grid-cols-2 divide-x divide-white/10 py-10 md:grid-cols-4">
@@ -114,9 +88,9 @@ export default async function Home() {
             </Button>
           </div>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
-            {b.gallery.slice(0, 8).map((item) => (
+            {b.gallery.slice(0, 8).map((item, index) => (
               <Link
-                key={item.src}
+                key={`lookbook-${index}-${item.alt}`}
                 href="/gallery"
                 className="group relative aspect-[3/4] overflow-hidden bg-black"
               >
@@ -135,16 +109,6 @@ export default async function Home() {
 
       <GoogleReviewsSection />
     </>
-  );
-}
-
-function ServiceHighlight({ icon, title, body }: { icon: React.ReactNode; title: string; body: string }) {
-  return (
-    <div className="px-2 text-center md:px-6">
-      <div className="mx-auto flex h-12 w-12 items-center justify-center">{icon}</div>
-      <h3 className="mt-4 text-sm font-bold tracking-wide uppercase">{title}</h3>
-      <p className="mt-2 text-sm text-muted-foreground">{body}</p>
-    </div>
   );
 }
 

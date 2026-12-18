@@ -17,11 +17,13 @@ export function LanguageToggle({ className, variant = "header" }: LanguageToggle
     { value: "es", label: t("language.es") },
   ];
 
+  const isHeader = variant === "header";
+
   return (
     <div
       className={cn(
-        "inline-flex items-center rounded-full border p-0.5",
-        variant === "header" ? "border-border/70 bg-background/80" : "border-[#E9E0D4] bg-white",
+        "inline-flex items-center border p-px",
+        isHeader ? "rounded-[4px] border-white/20 bg-black/35" : "rounded-full border-[#E9E0D4] bg-white p-0.5",
         className,
       )}
       role="group"
@@ -37,13 +39,16 @@ export function LanguageToggle({ className, variant = "header" }: LanguageToggle
             aria-pressed={active}
             onClick={() => setLocale(option.value)}
             className={cn(
-              "min-h-8 min-w-[2.35rem] rounded-full px-2.5 text-[11px] font-semibold tracking-wide transition",
+              "font-semibold tracking-wide transition disabled:opacity-60",
+              isHeader
+                ? "min-h-[26px] min-w-[26px] rounded-[3px] text-[9px] leading-none"
+                : "min-h-8 min-w-[2.35rem] rounded-full px-2.5 text-[11px]",
               active
-                ? variant === "header"
-                  ? "bg-foreground text-surface shadow-sm"
+                ? isHeader
+                  ? "bg-[var(--primary)] text-white shadow-sm"
                   : "bg-[#3E2723] text-[#FAF6EF]"
-                : variant === "header"
-                  ? "text-foreground/65 hover:text-foreground"
+                : isHeader
+                  ? "text-white/55 hover:bg-white/5 hover:text-white/90"
                   : "text-[#625B55] hover:bg-[#F0EAE2]",
             )}
           >

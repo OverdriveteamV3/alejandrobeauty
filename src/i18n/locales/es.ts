@@ -74,8 +74,10 @@ export const es: MessageShape<typeof en> = {
     storyTitle: "Belleza, estilo, confianza.",
     storyCta: "Conoce más",
     visitEyebrow: "Visítanos",
-    aboutTitleLine1: "Crea tu propio",
-    aboutTitleLine2: "impulso",
+    aboutTitleLine1: "Belleza y",
+    aboutTitleLine2: "artesanía",
+    aboutBody:
+      "En Alejandro Labrador Beauty combinamos arte, técnica y las últimas tendencias para resaltar tu mejor versión. Del color del cabello al cuidado de uñas y tratamientos de belleza, nuestro equipo está aquí para que te sientas segura y renovada.",
     aboutCta: "Saber más",
     featuredEyebrow: "Servicios",
     featuredTitle: "Servicios destacados",

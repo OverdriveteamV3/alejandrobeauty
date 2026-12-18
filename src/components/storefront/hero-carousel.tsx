@@ -2,23 +2,56 @@
 
 import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import type { HeroSlide } from "@/config/hero-slides";
 import { heroCarouselDefaults } from "@/config/hero-slides";
 import { cn } from "@/lib/utils";
 
-type Props = {
+type CarouselContextValue = {
+  enabled: HeroSlide[];
+  index: number;
+  setIndex: (i: number) => void;
+  go: (delta: number) => void;
+  pausedHandlers: {
+    onMouseEnter: () => void;
+    onMouseLeave: () => void;
+    onFocusCapture: () => void;
+    onBlurCapture: () => void;
+  };
+  reduceMotion: boolean;
+};
+
+const HeroCarouselContext = createContext<CarouselContextValue | null>(null);
+
+function useHeroCarousel() {
+  const ctx = useContext(HeroCarouselContext);
+  if (!ctx) throw new Error("HeroCarousel components must be used within HeroCarouselProvider");
+  return ctx;
+}
+
+export function HeroCarouselProvider({
+  slides,
+  intervalMs = heroCarouselDefaults.intervalMs,
+  autoplay = true,
+  children,
+}: {
   slides: HeroSlide[];
   intervalMs?: number;
   autoplay?: boolean;
-  className?: string;
-};
-
-export function HeroCarousel({ slides, intervalMs = heroCarouselDefaults.intervalMs, autoplay = true, className }: Props) {
+  children: ReactNode;
+}) {
   const enabled = useMemo(() => slides.filter((s) => s.enabled), [slides]);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const touchStart = useRef<number | null>(null);
   const reduceMotion = usePrefersReducedMotion();
 
   const go = useCallback(
@@ -39,18 +72,37 @@ export function HeroCarousel({ slides, intervalMs = heroCarouselDefaults.interva
     if (index >= enabled.length) setIndex(0);
   }, [index, enabled.length]);
 
-  const current = enabled[index];
-  const nextSrc = enabled[(index + 1) % enabled.length]?.src;
+  const value = useMemo<CarouselContextValue>(
+    () => ({
+      enabled,
+      index,
+      setIndex,
+      go,
+      pausedHandlers: {
+        onMouseEnter: () => setPaused(true),
+        onMouseLeave: () => setPaused(false),
+        onFocusCapture: () => setPaused(true),
+        onBlurCapture: () => setPaused(false),
+      },
+      reduceMotion,
+    }),
+    [enabled, index, go, reduceMotion],
+  );
 
-  if (!current) return null;
+  if (enabled.length === 0) return null;
+
+  return <HeroCarouselContext.Provider value={value}>{children}</HeroCarouselContext.Provider>;
+}
+
+export function HeroCarouselStage({ className }: { className?: string }) {
+  const { enabled, index, go, pausedHandlers, reduceMotion } = useHeroCarousel();
+  const touchStart = useRef<number | null>(null);
+  const nextSrc = enabled[(index + 1) % enabled.length]?.src;
 
   return (
     <div
       className={cn("relative h-full w-full", className)}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
-      onBlurCapture={() => setPaused(false)}
+      {...pausedHandlers}
       onTouchStart={(e) => {
         touchStart.current = e.touches[0]?.clientX ?? null;
       }}
@@ -64,10 +116,8 @@ export function HeroCarousel({ slides, intervalMs = heroCarouselDefaults.interva
         go(delta > 0 ? -1 : 1);
       }}
     >
-      {nextSrc && (
-        <link rel="preload" as="image" href={nextSrc} />
-      )}
-      <div className="relative h-full min-h-[280px] w-full md:min-h-[360px] lg:min-h-[420px]">
+      {nextSrc && <link rel="preload" as="image" href={nextSrc} />}
+      <div className="relative h-full min-h-[240px] w-full md:min-h-[288px] lg:min-h-[304px]">
         {enabled.map((slide, i) => (
           <MotionLayer
             key={slide.id}
@@ -75,70 +125,72 @@ export function HeroCarousel({ slides, intervalMs = heroCarouselDefaults.interva
             reduceMotion={reduceMotion}
             transitionMs={heroCarouselDefaults.transitionMs}
           >
-            <Image
-              src={slide.src}
-              alt={slide.alt}
-              fill
-              priority={i === 0}
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="object-contain"
-              style={{ objectPosition: slide.objectPosition ?? "right bottom" }}
-            />
+            <div className="hero-carousel__media">
+              <Image
+                src={slide.src}
+                alt={slide.alt}
+                fill
+                priority={i === 0}
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                className="hero-carousel__image object-contain object-center"
+                style={{ objectPosition: slide.objectPosition ?? "76% 27%" }}
+              />
+            </div>
           </MotionLayer>
         ))}
       </div>
-
-      {enabled.length > 1 && (
-        <>
-          <div className="absolute bottom-6 right-0 z-20 flex items-center gap-2 lg:bottom-8">
-            <button
-              type="button"
-              onClick={() => go(-1)}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-black/40 text-white backdrop-blur-sm transition hover:border-white/50"
-              aria-label="Previous slide"
-            >
-              <ChevronLeft size={18} />
-            </button>
-            <button
-              type="button"
-              onClick={() => go(1)}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-black/40 text-white backdrop-blur-sm transition hover:border-white/50"
-              aria-label="Next slide"
-            >
-              <ChevronRight size={18} />
-            </button>
-          </div>
-          <div className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 gap-1.5 lg:hidden">
-            {enabled.map((slide, i) => (
-              <button
-                key={slide.id}
-                type="button"
-                onClick={() => setIndex(i)}
-                aria-label={`Go to slide ${i + 1}`}
-                className={cn(
-                  "h-1.5 rounded-full transition-all",
-                  i === index ? "w-6 bg-[var(--primary)]" : "w-1.5 bg-white/40",
-                )}
-              />
-            ))}
-          </div>
-          <div className="absolute bottom-8 left-auto right-24 z-20 hidden items-center gap-1.5 lg:flex">
-            {enabled.map((slide, i) => (
-              <button
-                key={slide.id}
-                type="button"
-                onClick={() => setIndex(i)}
-                aria-label={`Go to slide ${i + 1}`}
-                className={cn(
-                  "h-1.5 rounded-full transition-all",
-                  i === index ? "w-6 bg-[var(--primary)]" : "w-1.5 bg-white/40",
-                )}
-              />
-            ))}
-          </div>
-        </>
-      )}
     </div>
+  );
+}
+
+export function HeroCarouselControls({ className }: { className?: string }) {
+  const { enabled, index, setIndex, go } = useHeroCarousel();
+  if (enabled.length < 2) return null;
+
+  return (
+    <div className={cn("flex flex-wrap items-center gap-4", className)}>
+      <div className="flex items-center gap-1.5">
+        {enabled.map((slide, i) => (
+          <button
+            key={slide.id}
+            type="button"
+            onClick={() => setIndex(i)}
+            aria-label={`Go to slide ${i + 1}`}
+            className={cn(
+              "h-1.5 rounded-full transition-all",
+              i === index ? "w-6 bg-[var(--primary)]" : "w-1.5 bg-white/40",
+            )}
+          />
+        ))}
+      </div>
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => go(-1)}
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-black/40 text-white backdrop-blur-sm transition hover:border-white/50"
+          aria-label="Previous slide"
+        >
+          <ChevronLeft size={18} />
+        </button>
+        <button
+          type="button"
+          onClick={() => go(1)}
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-black/40 text-white backdrop-blur-sm transition hover:border-white/50"
+          aria-label="Next slide"
+        >
+          <ChevronRight size={18} />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** @deprecated Use HeroCarouselProvider + HeroCarouselStage */
+export function HeroCarousel(props: { slides: HeroSlide[]; className?: string; intervalMs?: number; autoplay?: boolean }) {
+  return (
+    <HeroCarouselProvider slides={props.slides} intervalMs={props.intervalMs} autoplay={props.autoplay}>
+      <HeroCarouselStage className={props.className} />
+    </HeroCarouselProvider>
   );
 }
 

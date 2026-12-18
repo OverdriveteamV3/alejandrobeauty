@@ -33,6 +33,9 @@ export function SiteFooter({ business }: { business: BusinessConfig }) {
             <Link href="/gallery" className="hover:text-[var(--primary)]">{t("nav.lookbook")}</Link>
             <Link href="/booking" className="hover:text-[var(--primary)]">{t("nav.bookOnline")}</Link>
             <Link href="/contact" className="hover:text-[var(--primary)]">{t("nav.contact")}</Link>
+            <Link href="/login/admin" className="hover:text-[var(--primary)]">
+              {t("nav.admin")}
+            </Link>
           </nav>
         </div>
 
@@ -62,7 +65,7 @@ export function SiteFooter({ business }: { business: BusinessConfig }) {
       <div className="border-t border-white/10">
         <div className="container-site flex flex-col gap-3 py-4 text-[11px] text-white/45 md:flex-row md:items-center md:justify-between">
           <p>© {new Date().getFullYear()} {business.footer.copyright}</p>
-          <div className="flex flex-wrap gap-5">
+          <div className="flex flex-wrap items-center gap-5">
             <Link href="/privacy" className="hover:text-white">{t("footer.privacy")}</Link>
             <Link href="/terms" className="hover:text-white">{t("footer.terms")}</Link>
             <Link href="/refund-policy" className="hover:text-white">{t("footer.refunds")}</Link>

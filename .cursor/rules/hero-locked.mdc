@@ -1,0 +1,32 @@
+---
+description: Home hero is locked — do not change without explicit user approval
+alwaysApply: true
+---
+
+# Locked — home hero (BeautyHomeHero)
+
+**Do not modify** the home hero layout, stacking, swivel mask, carousel framing, or related styles unless the user **explicitly** asks to change the hero (wording like "change the hero", "update home hero", "hero section").
+
+## Protected files
+
+- `src/components/storefront/beauty-home-hero.tsx`
+- `src/components/storefront/hero-swivel-divider.tsx`
+- `src/config/hero-swivel-path.ts`
+- `src/config/hero-slides.ts` (slide images / `object-position` used by hero)
+- `src/components/storefront/hero-carousel.tsx` when used by the home hero
+- `src/app/globals.css` — only blocks matching `.beauty-hero`, `.beauty-hero__*`, `.hero-carousel__media`, `.hero-carousel__image`
+
+## Allowed without unlocking
+
+- Copy/labels that come **only** from `business.hero` config or i18n when the task is explicitly about copy, not layout
+- Unrelated parts of `globals.css` or `page.tsx` imports (do not restructure hero usage on `page.tsx`)
+
+## Stable behavior (do not regress)
+
+- `HeroSwivelDivider` inside `.beauty-hero__layout`, absolute bottom; full-width via `100vw` + `translateX(-50%)`
+- Z-order: carousel column `10`, divider `35`, CTA stack `40`
+- Layout `padding-bottom` matches swivel height (`clamp(64px, 10vw, 118px)`); section uses `margin-bottom` overlap to highlights
+- No rotated hours text; no carousel nav controls on home hero
+- Do not raise whole grid/column z-index above the swivel (breaks the curve seam) or move divider to section level without re-validating mask + CTAs
+
+If a task would touch these files incidentally, **stop** and ask the user to confirm hero changes first.

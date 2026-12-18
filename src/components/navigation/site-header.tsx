@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, Menu, Search, ShoppingBag, X } from "lucide-react";
+import { Menu, Search, ShoppingBag, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { BrandWordmark } from "@/components/storefront/brand-wordmark";
 import { LanguageToggle } from "@/components/i18n/language-toggle";
 import { useI18n } from "@/components/i18n/locale-provider";
 import { useCart } from "@/stores/cart-store";
@@ -21,31 +20,29 @@ export function SiteHeader({ business }: { business: BusinessConfig }) {
 
   const links = [
     { href: "/", label: t("nav.home") },
-    { href: "/about", label: t("nav.about") },
     { href: "/menu", label: t("nav.services"), enabled: business.features.menuEnabled },
     { href: "/gallery", label: t("nav.lookbook"), enabled: business.features.galleryEnabled },
     { href: "/about", label: t("nav.news") },
     { href: "/contact", label: t("nav.contact") },
   ].filter((link) => link.enabled !== false);
 
+  const isNavActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+
   const isAdmin = pathname.startsWith("/admin");
   const onHome = pathname === "/" && !isAdmin;
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    if (!onHome) {
-      setScrolled(false);
-      return;
-    }
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [onHome]);
+  }, [pathname]);
 
   if (isAdmin) return null;
 
-  const solid = !onHome || scrolled || menuOpen;
+  const atTop = onHome && !scrolled && !menuOpen;
 
   return (
     <>
@@ -55,10 +52,7 @@ export function SiteHeader({ business }: { business: BusinessConfig }) {
         </div>
       )}
       <header
-        className={cn(
-          "sticky top-0 z-40 border-b transition-colors duration-300",
-          solid ? "border-white/10 bg-[#050505]" : "border-transparent bg-[#050505]",
-        )}
+        className={cn("site-header", atTop && "site-header--at-top")}
       >
         <div className="container-site flex h-[76px] items-center gap-4">
           <button
@@ -71,28 +65,20 @@ export function SiteHeader({ business }: { business: BusinessConfig }) {
             {menuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
 
-          <BrandWordmark className="shrink-0" />
-
           <nav className="mx-auto hidden items-center gap-7 lg:flex" aria-label={t("nav.mainNav")}>
             {links.map((link) => (
               <Link
-                key={link.href}
+                key={`${link.href}-${link.label}`}
                 href={link.href}
-                className={cn(
-                  "relative py-2 text-[11px] font-semibold tracking-[0.14em] text-white/70 uppercase transition hover:text-white",
-                  pathname === link.href && "text-white",
-                )}
+                className={cn("site-header-nav__link", isNavActive(link.href) && "site-header-nav__link--active")}
               >
-                {link.label}
-                {pathname === link.href && (
-                  <span className="absolute -bottom-0.5 left-0 right-0 h-0.5 bg-[var(--primary)]" />
-                )}
+                <span className="site-header-nav__label">{link.label}</span>
               </Link>
             ))}
           </nav>
 
           <div className="ml-auto flex items-center gap-1">
-            <LanguageToggle className="mr-1 hidden text-white sm:inline-flex" />
+            <LanguageToggle className="mr-1.5 hidden sm:inline-flex" />
             <Link
               href="/menu"
               aria-label={t("nav.searchMenu")}
@@ -113,15 +99,6 @@ export function SiteHeader({ business }: { business: BusinessConfig }) {
                 </span>
               </button>
             )}
-            {business.features.bookingEnabled && (
-              <Link
-                href="/booking"
-                className="btn-brand-gradient ml-2 hidden min-h-10 items-center gap-2 rounded-[var(--radius)] px-4 text-[11px] font-bold tracking-wide uppercase sm:inline-flex"
-              >
-                <CalendarDays size={16} />
-                {t("nav.bookOnline")}
-              </Link>
-            )}
           </div>
         </div>
 
@@ -140,16 +117,6 @@ export function SiteHeader({ business }: { business: BusinessConfig }) {
                 {link.label}
               </Link>
             ))}
-            {business.features.bookingEnabled && (
-              <Link
-                onClick={() => setMenuOpen(false)}
-                href="/booking"
-                className="btn-brand-gradient mt-4 flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius)] text-[11px] font-bold tracking-wide uppercase"
-              >
-                <CalendarDays size={16} />
-                {t("nav.bookOnline")}
-              </Link>
-            )}
           </nav>
         )}
       </header>
