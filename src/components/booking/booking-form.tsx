@@ -1,354 +1,521 @@
 "use client";
 
-import { FormEvent, useState } from "react";
-import { useRouter } from "next/navigation";
-import { CalendarDays, Cake, Coffee, PartyPopper, UsersRound } from "lucide-react";
+import { type FormEvent, type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import Image from "next/image";
+import { useRouter, useSearchParams } from "next/navigation";
+import { CalendarDays, ChevronLeft, Clock3, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { demoBusiness as b } from "@/config/business";
+import {
+  bookingServiceCategories,
+  getBookingCategory,
+  type BookingCategoryId,
+} from "@/config/booking-services";
 import { cn } from "@/lib/utils";
 import { PhoneInput } from "@/components/ui/phone-input";
 
-const today = new Date().toISOString().split("T")[0];
-const maximumDate = new Date(Date.now() + b.booking.advanceDays * 86400000).toISOString().split("T")[0];
-
-const steps = ["Experience", "Date", "Time", "Guests", "Details", "Review"] as const;
-
-const types = [
-  {
-    id: "table",
-    name: "Table reservation",
-    copy: "Coffee, pastries, or brunch — we’ll save you a spot.",
-    Icon: Coffee,
-  },
-  {
-    id: "private",
-    name: "Private gathering",
-    copy: "Birthdays, reunions, and small celebrations with your group.",
-    Icon: PartyPopper,
-  },
-  {
-    id: "cart",
-    name: "Special event order",
-    copy: "Large pastry orders or café service for your event — we’ll follow up to plan details.",
-    Icon: Cake,
-  },
+const steps = [
+  { id: 1, label: "Service" },
+  { id: 2, label: "Time" },
+  { id: 3, label: "Confirm" },
 ] as const;
+
+function formatSlotLabel(slot: string) {
+  return new Date(`2026-01-01T${slot}`).toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+function buildSelectableDays(count: number) {
+  const days: { iso: string; weekday: string; dayNum: number; month: string; isSunday: boolean }[] = [];
+  const cursor = new Date();
+  cursor.setHours(12, 0, 0, 0);
+
+  for (let offset = 0; offset < count; offset++) {
+    const d = new Date(cursor);
+    d.setDate(cursor.getDate() + offset);
+    const iso = d.toISOString().split("T")[0]!;
+    days.push({
+      iso,
+      weekday: d.toLocaleDateString("en-US", { weekday: "short" }),
+      dayNum: d.getDate(),
+      month: d.toLocaleDateString("en-US", { month: "short" }),
+      isSunday: d.getDay() === 0,
+    });
+  }
+  return days;
+}
+
+function groupSlots(slots: string[]) {
+  const morning: string[] = [];
+  const afternoon: string[] = [];
+  const evening: string[] = [];
+  for (const slot of slots) {
+    const hour = Number(slot.split(":")[0]);
+    if (hour < 12) morning.push(slot);
+    else if (hour < 17) afternoon.push(slot);
+    else evening.push(slot);
+  }
+  return { morning, afternoon, evening };
+}
 
 export function BookingForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const initialCategory = searchParams.get("category");
+
   const [step, setStep] = useState(1);
-  const [type, setType] = useState("table");
+  const [categoryId, setCategoryId] = useState<BookingCategoryId | "">("");
+  const [service, setService] = useState("");
   const [date, setDate] = useState("");
-  const [partySize, setPartySize] = useState(2);
   const [slots, setSlots] = useState<string[]>([]);
   const [time, setTime] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [loadingSlots, setLoadingSlots] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  async function findSlots(nextDate = date, size = partySize) {
+  const dayStrip = useMemo(() => buildSelectableDays(Math.min(21, b.booking.advanceDays)), []);
+  const category = categoryId ? getBookingCategory(categoryId) : undefined;
+  const groupedSlots = useMemo(() => groupSlots(slots), [slots]);
+
+  useEffect(() => {
+    if (initialCategory && getBookingCategory(initialCategory)) {
+      setCategoryId(initialCategory as BookingCategoryId);
+    }
+  }, [initialCategory]);
+
+  const loadSlots = useCallback(async (nextDate: string) => {
     if (!nextDate) return;
-    setLoading(true);
+    setLoadingSlots(true);
     const response = await fetch("/api/bookings/availability", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ date: nextDate, partySize: size }),
+      body: JSON.stringify({ date: nextDate, partySize: 1 }),
     });
     const data = await response.json();
     setSlots(data.slots ?? []);
     setTime("");
-    setLoading(false);
-  }
+    setLoadingSlots(false);
+  }, []);
+
+  useEffect(() => {
+    if (step === 2 && date) loadSlots(date);
+  }, [step, date, loadSlots]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setLoading(true);
+    if (!categoryId || !service || !date || !time) return;
+
+    setSubmitting(true);
     setError("");
     const values = Object.fromEntries(new FormData(event.currentTarget));
+    const serviceLine = `Service: ${service}`;
+    const userNotes = typeof values.notes === "string" ? values.notes.trim() : "";
+    const notes = userNotes ? `${serviceLine}\n\n${userNotes}` : serviceLine;
+
     const response = await fetch("/api/bookings", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
-      body: JSON.stringify({ ...values, type, date, time, partySize }),
+      body: JSON.stringify({
+        type: categoryId,
+        date,
+        time,
+        partySize: 1,
+        name: values.name,
+        email: values.email,
+        phone: values.phone,
+        notes,
+      }),
     });
     const data = await response.json();
     if (response.ok || response.status === 202) router.push(data.confirmationUrl);
     else {
-      setError(data.error);
-      setLoading(false);
+      setError(typeof data.error === "string" ? data.error : "Unable to submit. Please try again.");
+      setSubmitting(false);
     }
   }
 
+  const canContinueService = Boolean(categoryId && service);
+  const canContinueTime = Boolean(date && time);
+
   const inputClass =
-    "mt-2 min-h-12 w-full rounded-xl border border-border/80 bg-surface px-4 text-sm text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25";
+    "mt-2 min-h-12 w-full rounded-xl border border-border/80 bg-surface px-4 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20";
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.38fr)] lg:gap-12 xl:gap-16">
-      <div className="card-elevated border border-border/40 p-6 md:p-8">
-        <BookingStepper current={step} />
+    <div className="salon-booking">
+      <div className="salon-booking__layout">
+        <div className="salon-booking__main card-elevated border border-border/40">
+          <BookingProgress current={step} />
 
-        {step === 1 && (
-          <section className="mt-8">
-            <h2 className="font-serif text-2xl font-semibold text-[#3E2723] md:text-3xl">What are we planning?</h2>
-            <p className="mt-2 text-sm text-muted-foreground">Pick the visit that fits your day.</p>
-            <div className="mt-6 space-y-3">
-              {types.map((item) => {
-                const selected = type === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setType(item.id)}
-                    className={cn(
-                      "flex w-full items-start gap-4 rounded-2xl border p-5 text-left transition",
-                      selected
-                        ? "border-accent bg-accent/10 shadow-[0_8px_24px_rgba(255,184,0,0.12)]"
-                        : "border-border/70 bg-surface hover:border-foreground/20",
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "flex h-11 w-11 shrink-0 items-center justify-center rounded-full",
-                        selected ? "bg-accent text-foreground" : "bg-secondary text-foreground/80",
-                      )}
-                    >
-                      <item.Icon size={20} strokeWidth={1.75} />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="font-serif text-xl font-semibold text-foreground">{item.name}</span>
-                      <span className="mt-1 block text-sm leading-snug text-muted-foreground">{item.copy}</span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        )}
+          {step === 1 && (
+            <section className="salon-booking__section" aria-labelledby="booking-service-heading">
+              <header className="salon-booking__section-head">
+                <p className="salon-booking__kicker">
+                  <Sparkles size={16} aria-hidden />
+                  Step 1
+                </p>
+                <h2 id="booking-service-heading" className="salon-booking__title">
+                  What would you like today?
+                </h2>
+                <p className="salon-booking__lede">Choose a category, then pick the service that fits.</p>
+              </header>
 
-        {step === 2 && (
-          <section className="mt-8">
-            <h2 className="font-serif text-2xl font-semibold text-[#3E2723] md:text-3xl">Choose your date</h2>
-            <p className="mt-2 text-sm text-muted-foreground">We accept reservations up to {b.booking.advanceDays} days ahead.</p>
-            <label className="mt-6 block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Date
-              <input
-                type="date"
-                aria-label="Choose your date"
-                min={today}
-                max={maximumDate}
-                value={date}
-                onChange={(event) => {
-                  setDate(event.target.value);
-                  findSlots(event.target.value);
-                }}
-                className={inputClass}
-              />
-            </label>
-          </section>
-        )}
-
-        {step === 3 && (
-          <section className="mt-8">
-            <h2 className="font-serif text-2xl font-semibold text-[#3E2723] md:text-3xl">Pick a time</h2>
-            <p className="mt-2 text-sm text-muted-foreground">Available times for {date || "your selected date"}.</p>
-            {loading ? (
-              <p className="mt-8 text-sm text-muted-foreground">Checking availability…</p>
-            ) : slots.length ? (
-              <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4">
-                {slots.map((slot) => {
-                  const selected = time === slot;
+              <div aria-label="Service categories" className="salon-booking__categories">
+                {bookingServiceCategories.map((item) => {
+                  const selected = categoryId === item.id;
                   return (
                     <button
-                      key={slot}
+                      key={item.id}
                       type="button"
-                      onClick={() => setTime(slot)}
-                      className={cn(
-                        "min-h-11 rounded-full border text-sm font-medium transition",
-                        selected
-                          ? "border-foreground bg-foreground text-surface"
-                          : "border-border/80 bg-surface hover:border-accent hover:bg-accent/10",
-                      )}
+                      onClick={() => {
+                        setCategoryId(item.id as BookingCategoryId);
+                        setService("");
+                      }}
+                      className={cn("salon-booking__category", selected && "salon-booking__category--active")}
                     >
-                      {new Date(`2026-01-01T${slot}`).toLocaleTimeString("en-US", {
-                        hour: "numeric",
-                        minute: "2-digit",
-                      })}
+                      <span className="salon-booking__category-media">
+                        <Image
+                          src={item.image}
+                          alt=""
+                          width={96}
+                          height={96}
+                          className="salon-booking__category-img"
+                        />
+                      </span>
+                      <span className="salon-booking__category-label">{item.title}</span>
                     </button>
                   );
                 })}
               </div>
-            ) : (
-              <div className="mt-6 rounded-2xl border border-dashed border-border bg-surface/80 p-6 text-sm leading-6 text-muted-foreground">
-                No times are available for this date and party size. Try another day or adjust your group size.
-              </div>
-            )}
-          </section>
-        )}
 
-        {step === 4 && (
-          <section className="mt-8">
-            <h2 className="font-serif text-2xl font-semibold text-[#3E2723] md:text-3xl">How many guests?</h2>
-            <label className="mt-6 block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Party size
-              <select
-                value={partySize}
-                onChange={(event) => {
-                  const size = Number(event.target.value);
-                  setPartySize(size);
-                  findSlots(date, size);
-                }}
-                className={inputClass}
-              >
-                {Array.from({ length: b.booking.maximumPartySize }, (_, index) => index + 1).map((size) => (
-                  <option key={size} value={size}>
-                    {size} {size === 1 ? "guest" : "guests"}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <p className="mt-4 text-sm text-muted-foreground">
-              For more than {b.booking.maximumPartySize} guests, please call{" "}
-              <a href={`tel:${b.contact.phone.replace(/\D/g, "")}`} className="font-medium text-foreground underline-offset-2 hover:underline">
-                {b.contact.phone}
-              </a>
-              .
-            </p>
-          </section>
-        )}
+              {category && (
+                <FiledGroup label="Select a service" className="mt-8">
+                  <div className="salon-booking__services">
+                    {category.items.map((item) => {
+                      const selected = service === item;
+                      return (
+                        <button
+                          key={item}
+                          type="button"
+                          onClick={() => setService(item)}
+                          className={cn("salon-booking__service", selected && "salon-booking__service--active")}
+                        >
+                          {item}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </FiledGroup>
+              )}
+            </section>
+          )}
 
-        <form onSubmit={submit} id="booking-details">
-          {(step === 5 || step === 6) && (
-            <section className="mt-8">
-              <h2 className="font-serif text-2xl font-semibold text-[#3E2723] md:text-3xl">
-                {step === 5 ? "Your details" : "Review & confirm"}
-              </h2>
-              <div className={cn("mt-6 space-y-4", step === 6 && "pointer-events-none opacity-80")}>
+          {step === 2 && (
+            <section className="salon-booking__section" aria-labelledby="booking-time-heading">
+              <header className="salon-booking__section-head">
+                <p className="salon-booking__kicker">
+                  <CalendarDays size={16} aria-hidden />
+                  Step 2
+                </p>
+                <h2 id="booking-time-heading" className="salon-booking__title">
+                  Pick your visit time
+                </h2>
+                <p className="salon-booking__lede">
+                  Open Mon–Sat, 10 AM – 7 PM. We&apos;re closed Sundays.
+                </p>
+              </header>
+
+              <FiledGroup label="Date">
+                <div className="salon-booking__days" aria-label="Choose appointment date" role="listbox">
+                  {dayStrip.map((day) => {
+                    const selected = date === day.iso;
+                    return (
+                      <button
+                        key={day.iso}
+                        type="button"
+                        role="option"
+                        aria-selected={selected}
+                        disabled={day.isSunday}
+                        onClick={() => {
+                          setDate(day.iso);
+                          loadSlots(day.iso);
+                        }}
+                        className={cn(
+                          "salon-booking__day",
+                          selected && "salon-booking__day--active",
+                          day.isSunday && "salon-booking__day--disabled",
+                        )}
+                      >
+                        <span className="salon-booking__day-week">{day.weekday}</span>
+                        <span className="salon-booking__day-num">{day.dayNum}</span>
+                        <span className="salon-booking__day-month">{day.month}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </FiledGroup>
+
+              <FiledGroup label="Time" className="mt-8">
+                {!date ? (
+                  <p className="text-sm text-muted-foreground">Select a date to see open times.</p>
+                ) : loadingSlots ? (
+                  <p className="text-sm text-muted-foreground">Loading times…</p>
+                ) : slots.length === 0 ? (
+                  <div className="salon-booking__empty-slots">
+                    No openings on this day. Try another date or call{" "}
+                    <a href={`tel:${b.contact.phone.replace(/\D/g, "")}`} className="font-medium text-foreground underline-offset-2 hover:underline">
+                      {b.contact.phone}
+                    </a>
+                    .
+                  </div>
+                ) : (
+                  <div className="space-y-6">
+                    <SlotGroup
+                      title="Morning"
+                      slots={groupedSlots.morning}
+                      selected={time}
+                      onSelect={setTime}
+                    />
+                    <SlotGroup
+                      title="Afternoon"
+                      slots={groupedSlots.afternoon}
+                      selected={time}
+                      onSelect={setTime}
+                    />
+                    <SlotGroup title="Evening" slots={groupedSlots.evening} selected={time} onSelect={setTime} />
+                  </div>
+                )}
+              </FiledGroup>
+            </section>
+          )}
+
+          {step === 3 && (
+            <section className="salon-booking__section" aria-labelledby="booking-confirm-heading">
+              <header className="salon-booking__section-head">
+                <p className="salon-booking__kicker">
+                  <Clock3 size={16} aria-hidden />
+                  Step 3
+                </p>
+                <h2 id="booking-confirm-heading" className="salon-booking__title">
+                  Almost done
+                </h2>
+                <p className="salon-booking__lede">
+                  We&apos;ll text or email you once your appointment is confirmed.
+                </p>
+              </header>
+
+              <form onSubmit={submit} id="salon-booking-form" className="mt-6 space-y-4">
                 <label className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Full name
-                  <input name="name" required minLength={2} className={inputClass} />
+                  <input name="name" required minLength={2} autoComplete="name" className={inputClass} />
                 </label>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     Email
-                    <input name="email" required type="email" className={inputClass} />
+                    <input name="email" required type="email" autoComplete="email" className={inputClass} />
                   </label>
                   <label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     Phone
-                    <PhoneInput name="phone" required className={inputClass} />
+                    <PhoneInput name="phone" required autoComplete="tel" className={inputClass} />
                   </label>
                 </div>
                 <label className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Notes or special requests
-                  <textarea name="notes" rows={4} maxLength={1000} className={cn(inputClass, "resize-y py-3")} />
+                  Notes <span className="font-normal normal-case text-muted-foreground/80">(optional)</span>
+                  <textarea
+                    name="notes"
+                    rows={3}
+                    maxLength={1000}
+                    placeholder="Allergies, inspiration photo, preferred stylist…"
+                    className={cn(inputClass, "resize-y py-3")}
+                  />
                 </label>
-              </div>
-              {step === 6 && (
-                <div className="mt-6 rounded-2xl border border-border/70 bg-[#FAF6EF] p-5 text-sm">
-                  <p className="font-serif text-2xl font-semibold text-[#3E2723]">
-                    {types.find((item) => item.id === type)?.name}
-                  </p>
-                  <p className="mt-3 flex items-center gap-2 text-foreground/90">
-                    <CalendarDays size={16} className="text-accent" />
-                    {date} at {time}
-                  </p>
-                  <p className="mt-2 flex items-center gap-2 text-foreground/90">
-                    <UsersRound size={16} className="text-accent" />
-                    {partySize} guests
-                  </p>
-                </div>
-              )}
+              </form>
             </section>
           )}
-        </form>
 
-        {error && (
-          <p role="alert" className="mt-5 rounded-xl border border-error/30 bg-error/5 px-4 py-3 text-sm text-error">
-            {error}
-          </p>
-        )}
+          {error && (
+            <p role="alert" className="mt-5 rounded-xl border border-error/30 bg-error/5 px-4 py-3 text-sm text-error">
+              {error}
+            </p>
+          )}
 
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-6">
-          {step > 1 ? (
-            <Button type="button" variant="outline" onClick={() => setStep(step - 1)}>
-              Back
-            </Button>
-          ) : (
-            <span />
-          )}
-          {step < 6 ? (
-            <Button
-              key="next"
-              type="button"
-              variant="accent"
-              disabled={(step === 2 && !date) || (step === 3 && !time)}
-              onClick={() => setStep(step + 1)}
-            >
-              Continue
-            </Button>
-          ) : (
-            <Button key="submit" type="submit" form="booking-details" variant="accent" disabled={loading}>
-              {loading ? "Submitting…" : "Request reservation"}
-            </Button>
-          )}
+          <footer className="salon-booking__footer">
+            {step > 1 ? (
+              <Button type="button" variant="outline" onClick={() => setStep(step - 1)}>
+                <ChevronLeft size={18} aria-hidden />
+                Back
+              </Button>
+            ) : (
+              <span />
+            )}
+            {step === 1 && (
+              <Button
+                type="button"
+                variant="accent"
+                disabled={!canContinueService}
+                onClick={() => setStep(2)}
+              >
+                Choose time
+              </Button>
+            )}
+            {step === 2 && (
+              <Button type="button" variant="accent" disabled={!canContinueTime} onClick={() => setStep(3)}>
+                Your details
+              </Button>
+            )}
+            {step === 3 && (
+              <Button type="submit" form="salon-booking-form" variant="accent" disabled={submitting}>
+                {submitting ? "Sending…" : "Request appointment"}
+              </Button>
+            )}
+          </footer>
         </div>
+
+        <aside className="salon-booking__summary" aria-live="polite">
+          <AppointmentSummary
+            categoryTitle={category?.title}
+            service={service}
+            date={date}
+            time={time}
+            phone={b.contact.phone}
+            address={b.contact.address}
+          />
+        </aside>
       </div>
-
-      <aside className="h-fit lg:sticky lg:top-24">
-        <div className="rounded-2xl border border-[#FFBF00]/30 bg-[#3E2723] p-6 text-[#FAF6EF]">
-          <p className="text-[11px] font-semibold tracking-[0.14em] text-[#FFBF00] uppercase">Good to know</p>
-          <ul className="mt-4 space-y-4 text-sm leading-6 text-[#FAF6EF]/78">
-            <li>
-              Table reservations are held for {b.booking.slotMinutes} minutes. Your booking is confirmed once you receive
-              confirmation from our team.
-            </li>
-            <li>
-              Same-day requests or parties larger than {b.booking.maximumPartySize}? Call{" "}
-              <a href={`tel:${b.contact.phone.replace(/\D/g, "")}`} className="font-medium text-[#FFBF00] hover:underline">
-                {b.contact.phone}
-              </a>
-              .
-            </li>
-            <li>Please give us at least 24 hours notice if you need to cancel or change your reservation.</li>
-          </ul>
-          <p className="mt-5 text-xs leading-5 text-[#FAF6EF]/55">
-            {b.contact.address}
-          </p>
-        </div>
-      </aside>
     </div>
   );
 }
 
-function BookingStepper({ current }: { current: number }) {
+function BookingProgress({ current }: { current: number }) {
   return (
-    <nav aria-label="Booking progress">
-      <ol className="grid grid-cols-6 gap-1 sm:gap-2">
-        {steps.map((label, index) => {
-          const stepNumber = index + 1;
-          const complete = current > stepNumber;
-          const active = current === stepNumber;
+    <nav className="salon-booking__progress" aria-label="Booking progress">
+      <ol className="salon-booking__progress-list">
+        {steps.map((item) => {
+          const complete = current > item.id;
+          const active = current === item.id;
           return (
-            <li key={label} className="flex flex-col items-center gap-1.5 text-center">
-              <span
-                className={cn(
-                  "flex h-8 w-8 items-center justify-center rounded-full text-[11px] font-bold transition sm:h-9 sm:w-9",
-                  active && "bg-accent text-foreground shadow-[0_4px_14px_rgba(255,184,0,0.35)]",
-                  complete && !active && "bg-foreground text-surface",
-                  !active && !complete && "border border-border/80 bg-surface text-muted-foreground",
-                )}
-              >
-                {complete ? "✓" : stepNumber}
-              </span>
-              <span
-                className={cn(
-                  "hidden text-[10px] font-medium leading-tight sm:block",
-                  active ? "text-foreground" : "text-muted-foreground",
-                )}
-              >
-                {label}
-              </span>
+            <li
+              key={item.id}
+              className={cn(
+                "salon-booking__progress-item",
+                active && "salon-booking__progress-item--active",
+                complete && "salon-booking__progress-item--complete",
+              )}
+            >
+              <span className="salon-booking__progress-dot">{complete ? "✓" : item.id}</span>
+              <span className="salon-booking__progress-label">{item.label}</span>
             </li>
           );
         })}
       </ol>
+      <div className="salon-booking__progress-bar" aria-hidden>
+        <span
+          className="salon-booking__progress-fill"
+          style={{ width: `${((current - 1) / (steps.length - 1)) * 100}%` }}
+        />
+      </div>
     </nav>
+  );
+}
+
+function SlotGroup({
+  title,
+  slots,
+  selected,
+  onSelect,
+}: {
+  title: string;
+  slots: string[];
+  selected: string;
+  onSelect: (slot: string) => void;
+}) {
+  if (!slots.length) return null;
+  return (
+    <div>
+      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</p>
+      <div className="salon-booking__times mt-3">
+        {slots.map((slot) => {
+          const isSelected = selected === slot;
+          return (
+            <button
+              key={slot}
+              type="button"
+              onClick={() => onSelect(slot)}
+              className={cn("salon-booking__time", isSelected && "salon-booking__time--active")}
+            >
+              {formatSlotLabel(slot)}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function AppointmentSummary({
+  categoryTitle,
+  service,
+  date,
+  time,
+  phone,
+  address,
+}: {
+  categoryTitle?: string;
+  service: string;
+  date: string;
+  time: string;
+  phone: string;
+  address: string;
+}) {
+  const dateLabel = date
+    ? new Date(`${date}T12:00:00`).toLocaleDateString("en-US", {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+      })
+    : "—";
+  const timeLabel = time ? formatSlotLabel(time) : "—";
+
+  return (
+    <div className="salon-booking__summary-card">
+      <p className="salon-booking__summary-eyebrow">Your visit</p>
+      <h3 className="salon-booking__summary-title">{service || "Select a service"}</h3>
+      {categoryTitle && <p className="salon-booking__summary-meta">{categoryTitle}</p>}
+
+      <dl className="salon-booking__summary-dl">
+        <div>
+          <dt>Date</dt>
+          <dd>{dateLabel}</dd>
+        </div>
+        <div>
+          <dt>Time</dt>
+          <dd>{timeLabel}</dd>
+        </div>
+      </dl>
+
+      <ul className="salon-booking__summary-notes">
+        <li>Requests are reviewed by our team — not an automatic hold on the calendar yet.</li>
+        <li>Need something sooner? Call {phone}.</li>
+        <li>{address}</li>
+      </ul>
+    </div>
+  );
+}
+
+function FiledGroup({
+  label,
+  children,
+  className,
+}: {
+  label: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <fieldset className={cn("min-w-0 border-0 p-0", className)}>
+      <legend className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</legend>
+      {children}
+    </fieldset>
   );
 }

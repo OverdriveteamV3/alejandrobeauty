@@ -10,7 +10,7 @@ export const demoBusiness: BusinessConfig = {
   description:
     "Personal care and artistry for hair, nails, and beauty—delivered with hygiene, listening, and professional technique under one roof in Jackson Heights.",
   businessType: "hair_salon",
-  logos: { primary: "/branding/alejandro-wordmark.svg" },
+  logos: { primary: "/branding/alejandro-labrador-beauty-logo.png" },
   colors: defaultTheme,
   typography: { heading: "Cormorant Garamond", body: "Inter" },
   hero: {
@@ -24,12 +24,38 @@ export const demoBusiness: BusinessConfig = {
     secondaryHref: "/menu",
   },
   gallery: [
-    { src: "/images/hero/model-01.png", alt: "Editorial hair styling" },
-    { src: "/images/hero/model-02.png", alt: "Glamour ponytail styling" },
-    { src: "/images/hero/model-03.png", alt: "Color and highlights" },
-    { src: "/images/hero/model-04.png", alt: "Balayage finish" },
-    { src: "/images/hero/model-05.png", alt: "Salon glam styling" },
-    { src: "/images/hero/model-03.png", alt: "Beauty treatments" },
+    {
+      src: "/images/home/lookbook/lookbook-01-caramel-waves.jpg",
+      alt: "Brunette balayage with caramel waves and curtain bangs",
+    },
+    {
+      src: "/images/home/lookbook/lookbook-02-glossy-bob.jpg",
+      alt: "Sleek glossy black bob with soft glam makeup",
+    },
+    {
+      src: "/images/home/lookbook/lookbook-03-platinum-pixie.jpg",
+      alt: "Platinum pixie cut with textured volume",
+    },
+    {
+      src: "/images/home/lookbook/lookbook-04-sleek-ponytail.jpg",
+      alt: "High sleek ponytail with Hollywood waves",
+    },
+    {
+      src: "/images/home/lookbook/lookbook-05-auburn-waves.jpg",
+      alt: "Copper auburn waves with radiant glam makeup",
+    },
+    {
+      src: "/images/home/lookbook/lookbook-06-braided-updo.jpg",
+      alt: "Elegant braided crown updo with honey highlights",
+    },
+    {
+      src: "/images/home/lookbook/lookbook-07-brunette-waves.jpg",
+      alt: "Chocolate brunette blowout with soft face-framing layers",
+    },
+    {
+      src: "/images/home/lookbook/lookbook-08-chestnut-waves.jpg",
+      alt: "Glossy chestnut waves with honey balayage",
+    },
   ],
   contact: {
     email: "",
@@ -37,6 +63,11 @@ export const demoBusiness: BusinessConfig = {
     address: "84-21 37th Ave, Jackson Heights, NY 11372",
     mapsUrl:
       "https://www.google.com/maps/search/?api=1&query=Alejandro+Labrador+Beauty+84-21+37th+Ave+Jackson+Heights+NY+11372",
+  },
+  googleMaps: {
+    rating: 5,
+    reviewCount: 724,
+    reviewsUrl: "https://share.google/bz2LWZlBq6ExW2A3J",
   },
   hours: [
     { day: "Monday – Saturday", opens: "10:00 AM", closes: "7:00 PM" },

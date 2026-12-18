@@ -1,5 +1,5 @@
 import type { BusinessConfig } from "@/types/business";
-import { HeroLogo } from "@/components/storefront/hero-logo";
+import { BrandWordmark, heroWordmarkImageClass } from "@/components/storefront/brand-wordmark";
 
 export function BookingPageHero({
   eyebrow,
@@ -24,11 +24,12 @@ export function BookingPageHero({
             <p className="mt-4 text-[15px] leading-6 text-muted-foreground md:max-w-lg">{description}</p>
           )}
         </div>
-        <HeroLogo
+        <BrandWordmark
           src={logoSrc}
           name={business.name}
-          size="desktop"
-          className="mx-auto shrink-0 lg:mx-0 lg:justify-self-end"
+          priority
+          className="hero-logo-mark mx-auto shrink-0 transition-transform duration-200 hover:scale-[1.02] lg:mx-0 lg:justify-self-end"
+          imageClassName={heroWordmarkImageClass}
         />
       </div>
     </section>

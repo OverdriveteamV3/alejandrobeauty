@@ -1,5 +1,4 @@
-import Image from "next/image";
-import Link from "next/link";
+import { BrandWordmark, heroWordmarkImageClass } from "@/components/storefront/brand-wordmark";
 import { cn } from "@/lib/utils";
 
 export function HeroLogo({
@@ -13,30 +12,20 @@ export function HeroLogo({
   size?: "desktop" | "mobile" | "mobileHero";
   className?: string;
 }) {
-  const box =
+  const imageClass =
     size === "desktop"
-      ? "h-[192px] w-[192px] ring-[4px] xl:h-[220px] xl:w-[220px]"
+      ? heroWordmarkImageClass
       : size === "mobileHero"
-        ? "h-[min(236px,58vw)] w-[min(236px,58vw)] max-h-[252px] max-w-[252px] ring-[4px] sm:h-[244px] sm:w-[244px]"
-        : "h-[100px] w-[100px] ring-[3px]";
+        ? "w-[min(80vw,300px)] sm:w-[340px]"
+        : "w-[140px] sm:w-[160px]";
 
   return (
-    <Link
-      href="/"
-      aria-label={`${name} home`}
-      className={cn("hero-logo-mark inline-flex shrink-0 transition-transform duration-200 hover:scale-[1.02]", className)}
-    >
-      <span className={cn("logo-badge relative overflow-hidden rounded-full ring-accent", box)}>
-        <Image
-          src={src}
-          alt=""
-          fill
-          priority
-          quality={95}
-          sizes={size === "desktop" ? "220px" : size === "mobileHero" ? "252px" : "100px"}
-          className="object-contain p-0.5"
-        />
-      </span>
-    </Link>
+    <BrandWordmark
+      src={src}
+      name={name}
+      priority
+      className={cn("hero-logo-mark transition-transform duration-200 hover:scale-[1.02]", className)}
+      imageClassName={imageClass}
+    />
   );
 }

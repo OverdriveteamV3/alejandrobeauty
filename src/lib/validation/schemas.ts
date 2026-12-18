@@ -35,8 +35,18 @@ export const checkoutSchema = z.object({
   instructions: z.string().max(500).optional(), discountCode: z.string().max(50).optional(), tipCents: z.number().int().min(0).max(10000).default(0),
   lines: z.array(cartLineSchema).min(1).max(50), idempotencyKey: z.uuid(),
 });
+const legacyBookingTypes = ["table", "private", "cart"] as const;
+const salonBookingTypes = [
+  "hair-style",
+  "balayage-highlights",
+  "hair-treatments",
+  "color",
+  "beauty-care",
+  "nails",
+] as const;
+
 export const bookingSchema = z.object({
-  type: z.enum(["table", "private", "cart"]),
+  type: z.enum([...legacyBookingTypes, ...salonBookingTypes]),
   date: z.iso.date(),
   time: z.string().regex(/^\d{2}:\d{2}$/),
   partySize: z.number().int().min(1).max(100),

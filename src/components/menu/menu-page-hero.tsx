@@ -1,8 +1,8 @@
 import Image from "next/image";
 import type { BusinessConfig } from "@/types/business";
-import { HeroLogo } from "@/components/storefront/hero-logo";
+import { BrandWordmark, heroWordmarkImageClass } from "@/components/storefront/brand-wordmark";
 
-const MENU_LOCATION_IMAGE = "/demo/gallery/cafe-storefront.jpg";
+const MENU_HERO_IMAGE = "/images/home/menu-hero-salon-storefront.jpg";
 
 export function MenuPageHero({
   eyebrow,
@@ -10,7 +10,7 @@ export function MenuPageHero({
   description,
   business,
 }: {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   description?: string;
   business: BusinessConfig;
@@ -19,26 +19,28 @@ export function MenuPageHero({
 
   return (
     <section className="relative overflow-hidden border-b border-border/55">
-      <div className="pointer-events-none absolute inset-0" aria-hidden>
+      <div className="pointer-events-none absolute inset-0 bg-[#141414]" aria-hidden>
         <Image
-          src={MENU_LOCATION_IMAGE}
+          src={MENU_HERO_IMAGE}
           alt=""
           fill
           priority
           quality={90}
           sizes="100vw"
-          className="scale-105 object-cover object-[50%_42%]"
+          className="origin-center scale-[0.84] object-cover object-[center_38%] sm:scale-[0.88] sm:object-[center_42%]"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-surface/88 via-surface/68 to-surface/50" />
-        <div className="absolute inset-0 bg-surface/22" />
+        <div className="absolute inset-0 bg-gradient-to-r from-background/92 via-background/72 to-background/40" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background/30 via-transparent to-transparent" />
       </div>
 
       <div className="container-site relative z-10 grid items-center gap-8 py-10 md:py-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-12 lg:py-14">
         <div className="max-w-[34rem] rounded-[1.25rem] border border-white/55 bg-white/42 p-7 shadow-[0_18px_50px_rgba(62,39,35,0.09),inset_0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-md backdrop-saturate-150 md:p-9">
           <div className="space-y-3">
-            <p className="font-serif text-[18px] font-medium italic leading-snug tracking-[-0.01em] text-[#6B4E3D] md:text-[20px]">
-              {eyebrow}
-            </p>
+            {eyebrow ? (
+              <p className="font-serif text-[18px] font-medium italic leading-snug tracking-[-0.01em] text-[#6B4E3D] md:text-[20px]">
+                {eyebrow}
+              </p>
+            ) : null}
             <h1 className="display-title text-balance text-[38px] leading-[1.04] text-[#2F211C] md:text-[48px] lg:text-[52px]">
               {title}
             </h1>
@@ -55,11 +57,12 @@ export function MenuPageHero({
             </>
           )}
         </div>
-        <HeroLogo
+        <BrandWordmark
           src={logoSrc}
           name={business.name}
-          size="desktop"
-          className="mx-auto shrink-0 lg:mx-0 lg:justify-self-end"
+          priority
+          className="hero-logo-mark mx-auto shrink-0 transition-transform duration-200 hover:scale-[1.02] lg:mx-0 lg:justify-self-end"
+          imageClassName={heroWordmarkImageClass}
         />
       </div>
     </section>

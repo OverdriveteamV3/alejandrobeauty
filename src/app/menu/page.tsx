@@ -9,7 +9,10 @@ import { getServerI18n } from "@/i18n/server";
 import { localizeBusiness } from "@/i18n/localize-business";
 import { localizeCategories, localizeProducts } from "@/i18n/localize-catalog";
 
-export const metadata: Metadata = { title: "Our Menu", description: "Explore artisan pastries, naturally leavened bread, breakfast, lunch, and specialty coffee." };
+export const metadata: Metadata = {
+  title: "Services",
+  description: "Hair, nails, and beauty services at Alejandro Labrador Beauty in Jackson Heights.",
+};
 export const dynamic = "force-dynamic";
 
 export default async function MenuPage({ searchParams }: PageProps<"/menu">) {
@@ -26,8 +29,7 @@ export default async function MenuPage({ searchParams }: PageProps<"/menu">) {
   return (
     <>
       <MenuPageHero
-        eyebrow={t("home.momentsEyebrow")}
-        title={`${t("pages.menu.title")}.`}
+        title={t("pages.menu.title")}
         description={business.description}
         business={demoBusiness}
       />

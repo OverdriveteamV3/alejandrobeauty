@@ -22,7 +22,7 @@ export function SiteHeader({ business }: { business: BusinessConfig }) {
     { href: "/", label: t("nav.home") },
     { href: "/menu", label: t("nav.services"), enabled: business.features.menuEnabled },
     { href: "/gallery", label: t("nav.lookbook"), enabled: business.features.galleryEnabled },
-    { href: "/about", label: t("nav.news") },
+    { href: "/about", label: t("nav.about") },
     { href: "/contact", label: t("nav.contact") },
   ].filter((link) => link.enabled !== false);
 

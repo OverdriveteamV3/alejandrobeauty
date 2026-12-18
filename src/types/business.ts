@@ -37,6 +37,8 @@ export interface BusinessConfig {
   };
   gallery: Array<{ src: string; alt: string }>;
   contact: { email: string; phone: string; address: string; mapsUrl: string };
+  /** Shown when Places API is unavailable; overridden by live fetches when configured. */
+  googleMaps?: { rating: number; reviewCount?: number; reviewsUrl?: string };
   hours: BusinessHours[];
   social: { instagram?: string; facebook?: string; tiktok?: string };
   currency: "USD";

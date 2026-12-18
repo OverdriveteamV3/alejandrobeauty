@@ -1,22 +1,27 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Star } from "lucide-react";
 import { demoBusiness } from "@/config/business";
 import { getServerI18n } from "@/i18n/server";
 import { localizeBusiness } from "@/i18n/localize-business";
-import { localizeProducts } from "@/i18n/localize-catalog";
-import { catalogService } from "@/services/catalog/catalog-service";
 import { BeautyHomeHero } from "@/components/storefront/beauty-home-hero";
 import { HomeServiceHighlights } from "@/components/storefront/home-service-highlights";
-import { GoogleReviewsSection } from "@/components/storefront/google-reviews-section";
-import { ProductCard } from "@/components/products/product-card";
+import { HomeGoogleTestimonials } from "@/components/storefront/home-google-testimonials";
+import { HomeServiceMenuGrid } from "@/components/storefront/home-service-menu-grid";
 import { Button } from "@/components/ui/button";
+import { formatGoogleRating, getGoogleReviews } from "@/services/reviews/google-reviews";
 
 export default async function Home() {
   const { locale, t } = await getServerI18n();
-  const featuredRaw = await catalogService.getFeatured();
   const b = localizeBusiness(demoBusiness, locale);
-  const featured = localizeProducts(featuredRaw, locale);
+  const googleReviews = await getGoogleReviews();
+  const googleRating =
+    googleReviews?.rating ?? b.googleMaps?.rating ?? demoBusiness.googleMaps?.rating;
+  const googleRatingValue = formatGoogleRating(googleRating);
+  const googleReviewsUrl =
+    googleReviews?.googleMapsUrl ??
+    b.googleMaps?.reviewsUrl ??
+    demoBusiness.googleMaps?.reviewsUrl;
 
   return (
     <>
@@ -51,33 +56,18 @@ export default async function Home() {
 
       <HomeServiceHighlights />
 
+      <HomeGoogleTestimonials />
+
       <section className="stats-band">
         <div className="container-site grid grid-cols-2 divide-x divide-white/10 py-10 md:grid-cols-4">
-          <Stat label={t("home.stats.experience")} value={null} />
-          <Stat label={t("home.stats.clients")} value={null} />
-          <Stat label={t("home.stats.rating")} value={null} />
-          <Stat label={t("home.stats.satisfaction")} value={null} />
+          <Stat label={t("home.stats.experience")} value="10 +" />
+          <Stat label={t("home.stats.clients")} value="2,784" />
+          <Stat label={t("home.stats.rating")} value={googleRatingValue} href={googleReviewsUrl} ratingStar />
+          <Stat label={t("home.stats.satisfaction")} value="100%" />
         </div>
       </section>
 
-      <section className="home-section">
-        <div className="container-site">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-[11px] font-semibold tracking-[0.2em] text-muted-foreground uppercase">{t("home.featuredEyebrow")}</p>
-              <h2 className="mt-2 font-serif text-3xl text-foreground">{t("home.featuredTitle")}</h2>
-            </div>
-            <Button asChild variant="link">
-              <Link href="/menu">{t("nav.services")}</Link>
-            </Button>
-          </div>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {featured.slice(0, 6).map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        </div>
-      </section>
+      <HomeServiceMenuGrid />
 
       <section className="home-section bg-surface">
         <div className="container-site">
@@ -107,16 +97,44 @@ export default async function Home() {
         </div>
       </section>
 
-      <GoogleReviewsSection />
     </>
   );
 }
 
-function Stat({ label, value }: { label: string; value: string | null }) {
+function Stat({
+  label,
+  value,
+  href,
+  ratingStar,
+}: {
+  label: string;
+  value: string | null;
+  href?: string;
+  ratingStar?: boolean;
+}) {
+  const display = value ?? "—";
+  const valueNode = (
+    <span className="stats-band__value-row">
+      <p className="stats-band__value">{display}</p>
+      {ratingStar && value && <Star className="stats-band__star" size={22} strokeWidth={1.5} aria-hidden />}
+    </span>
+  );
+
   return (
     <div className="px-4 text-center">
-      <p className="font-serif text-3xl text-white md:text-4xl">{value ?? "—"}</p>
-      <p className="mt-2 text-[11px] tracking-[0.14em] text-white/60 uppercase">{label}</p>
+      {href && value ? (
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="stats-band__link focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--primary)]"
+        >
+          {valueNode}
+        </a>
+      ) : (
+        valueNode
+      )}
+      <p className="stats-band__label">{label}</p>
     </div>
   );
 }
