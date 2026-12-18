@@ -1,6 +1,7 @@
 export type BusinessType =
   | "bakery" | "coffee_shop" | "cafe" | "brunch_restaurant"
-  | "pastry_shop" | "pop_up_cafe" | "mobile_coffee_cart" | "catering_business";
+  | "pastry_shop" | "pop_up_cafe" | "mobile_coffee_cart" | "catering_business"
+  | "hair_salon" | "nail_studio" | "beauty_studio" | "barbershop" | "boutique";
 
 export type FeatureFlag =
   | "menuEnabled" | "cartEnabled" | "checkoutEnabled" | "bookingEnabled"

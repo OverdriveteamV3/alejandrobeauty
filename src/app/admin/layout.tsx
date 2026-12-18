@@ -3,7 +3,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const access = await requireAdmin();
   if (!access) redirect("/login/admin");
   return (
-    <div className="min-h-screen bg-[#F4F2EE] text-[#292722]">
+    <div className="min-h-screen bg-[#F5F5F7] text-[#050505]">
       <div className="grid min-h-screen lg:grid-cols-[220px_1fr]">
         <AdminNav />
         <div className="p-4 pb-8 md:p-8">{children}</div>

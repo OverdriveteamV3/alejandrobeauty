@@ -52,11 +52,11 @@ export function AdminNav() {
         {t("admin.mobileNav")}
       </button>
       <aside
-        className={`${open ? "block" : "hidden"} flex min-h-screen flex-col border-r bg-[#FAF9F6] lg:flex`}
+        className={`${open ? "block" : "hidden"} flex min-h-screen flex-col border-r border-[#27272A] bg-[#050505] text-white lg:flex`}
       >
         <div className="p-6">
           <p className="font-serif text-2xl">{t("admin.brandTitle")}</p>
-          <p className="mt-1 text-[10px] uppercase tracking-widest text-[#857B72]">{t("admin.brandSubtitle")}</p>
+          <p className="mt-1 text-[10px] uppercase tracking-widest text-white/50">{t("admin.brandSubtitle")}</p>
           <LanguageToggle variant="admin" className="mt-4" />
         </div>
         <nav className="mt-3 flex-1 px-3">
@@ -65,7 +65,7 @@ export function AdminNav() {
               onClick={() => setOpen(false)}
               key={href}
               href={href}
-              className={`mb-1 flex min-h-10 items-center gap-3 px-3 text-xs ${pathname === href ? "bg-[#E9E0D4] font-semibold text-[#8E4535]" : "text-[#625B55] hover:bg-[#F0EAE2]"}`}
+              className={`mb-1 flex min-h-10 items-center gap-3 rounded-[var(--radius)] px-3 text-xs ${pathname === href ? "bg-[var(--primary)]/20 font-semibold text-white" : "text-white/65 hover:bg-white/5"}`}
             >
               <Icon size={16} strokeWidth={1.7} />
               {t(`admin.nav.${key}`)}
@@ -74,7 +74,7 @@ export function AdminNav() {
           <Link
             href="/"
             onClick={() => setOpen(false)}
-            className="mb-1 flex min-h-10 items-center gap-3 px-3 text-xs font-medium text-[#625B55] hover:bg-[#F0EAE2]"
+            className="mb-1 flex min-h-10 items-center gap-3 rounded-[var(--radius)] px-3 text-xs font-medium text-white/65 hover:bg-white/5"
           >
             <ArrowLeft size={16} strokeWidth={1.7} />
             {t("admin.backToSite")}
