@@ -11,7 +11,7 @@ import {
   getBookingCategory,
   type BookingCategoryId,
 } from "@/config/booking-services";
-import { cn } from "@/lib/utils";
+import { cn, formatMoney } from "@/lib/utils";
 import { PhoneInput } from "@/components/ui/phone-input";
 
 const steps = [
@@ -193,15 +193,16 @@ export function BookingForm() {
                 <FiledGroup label="Select a service" className="mt-8">
                   <div className="salon-booking__services">
                     {category.items.map((item) => {
-                      const selected = service === item;
+                      const selected = service === item.name;
                       return (
                         <button
-                          key={item}
+                          key={item.name}
                           type="button"
-                          onClick={() => setService(item)}
+                          onClick={() => setService(item.name)}
                           className={cn("salon-booking__service", selected && "salon-booking__service--active")}
                         >
-                          {item}
+                          <span className="salon-booking__service-label">{item.name}</span>
+                          <span className="salon-booking__service-price">{formatMoney(item.priceCents)}</span>
                         </button>
                       );
                     })}

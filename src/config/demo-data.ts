@@ -1,6 +1,10 @@
 import type { Category, Product } from "@/types/catalog";
 import { demoBusiness } from "@/config/business";
-import { slugify } from "@/lib/utils";
+import {
+  homeServiceMenuCategories,
+  serviceMenuCategorySlug,
+} from "@/config/home-service-menu";
+import { formatMoney, slugify } from "@/lib/utils";
 
 const categoryDefinitions = [
   ["hair-styling", "Hair Styling", "Cuts, styling, blowouts and occasion looks.", "/images/hero/model-02.png"],
@@ -23,56 +27,85 @@ export const categories: Category[] = categoryDefinitions.map(([slug, name, desc
   sortOrder: index,
 }));
 
-type Definition = [category: string, name: string, cents: number, featured?: boolean, durationMin?: number];
+const featuredServiceNames = new Set([
+  "Styling Haircut / Trim",
+  "Wash + Cut + Blow Dry",
+  "Partial Highlights",
+  "Balayage",
+  "Roots",
+  "Olaplex Treatment",
+  "Manicure",
+  "Updos",
+]);
 
-const definitions: Definition[] = [
-  ["hair-styling", "Style Cut / Trim", 0, true, 60],
-  ["hair-styling", "Wash + Cut + Blow Dry", 0, true, 90],
-  ["haircuts", "Artistic Cut", 0, false, 75],
-  ["balayage-highlights", "Partial Highlights", 0, true, 150],
-  ["balayage-highlights", "Full Highlights", 0, false, 210],
-  ["hair-coloring", "Root Color", 0, true, 120],
-  ["hair-coloring", "Toner Refresh", 0, false, 45],
-  ["hair-treatments", "Olaplex Treatment", 0, true, 45],
-  ["hair-treatments", "Gloss Treatment", 0, false, 45],
-  ["nail-services", "Manicure", 0, true, 45],
-  ["nail-services", "Pedicure", 0, false, 60],
-  ["beauty-treatments", "Special Occasion Makeup", 0, false, 60],
-  ["beauty-treatments", "Updo Styling", 0, true, 75],
-  ["consultations", "Color Consultation", 0, true, 30],
-];
+function serviceDescription(name: string, priceCents: number) {
+  return `From ${formatMoney(priceCents)}. Final price is confirmed at your consultation.`;
+}
 
-export const products: Product[] = definitions.map(([categorySlug, name, basePriceCents, featured, durationMin], index) => {
-  const category = categories.find((item) => item.slug === categorySlug)!;
-  const description =
-    basePriceCents === 0
-      ? `Starting price confirmed after consultation. Typical visit ${durationMin ?? 60} minutes.`
-      : `Professional ${name.toLowerCase()} with our team.`;
-  return {
-    id: `00000000-0000-4000-8000-2${String(index + 1).padStart(11, "0")}`,
+const menuProducts: Product[] = homeServiceMenuCategories.flatMap((menuCategory) => {
+  const categorySlug = serviceMenuCategorySlug[menuCategory.id];
+  const category = categories.find((item) => item.slug === categorySlug);
+  if (!category) return [];
+
+  return menuCategory.items.map((item, itemIndex) => {
+    const description = serviceDescription(item.name, item.priceCents);
+    const sortBase = categories.findIndex((c) => c.slug === categorySlug) * 100 + itemIndex;
+    return {
+      id: `00000000-0000-4000-8000-3${String(sortBase).padStart(11, "0")}`,
+      businessId: demoBusiness.id,
+      categoryId: category.id,
+      categorySlug,
+      name: item.name,
+      slug: slugify(item.name),
+      description,
+      shortDescription: description,
+      basePriceCents: item.priceCents,
+      imageUrl: category.image,
+      gallery: [],
+      ingredients: [],
+      allergens: [],
+      dietaryTags: [],
+      isFeatured: featuredServiceNames.has(item.name),
+      isSeasonal: false,
+      isAvailable: true,
+      trackInventory: false,
+      inventoryQuantity: null,
+      sortOrder: sortBase,
+      modifierGroups: [],
+      demo: true,
+    };
+  });
+});
+
+const consultationCategory = categories.find((item) => item.slug === "consultations")!;
+
+export const products: Product[] = [
+  ...menuProducts,
+  {
+    id: "00000000-0000-4000-8000-299999999001",
     businessId: demoBusiness.id,
-    categoryId: category.id,
-    categorySlug,
-    name,
-    slug: slugify(name),
-    description,
-    shortDescription: description,
-    basePriceCents,
-    imageUrl: category.image,
+    categoryId: consultationCategory.id,
+    categorySlug: "consultations",
+    name: "Color Consultation",
+    slug: "color-consultation",
+    description: "Complimentary planning visit before major color or chemical services.",
+    shortDescription: "Complimentary before major color work.",
+    basePriceCents: 0,
+    imageUrl: consultationCategory.image,
     gallery: [],
     ingredients: [],
     allergens: [],
     dietaryTags: [],
-    isFeatured: Boolean(featured),
+    isFeatured: true,
     isSeasonal: false,
     isAvailable: true,
     trackInventory: false,
     inventoryQuantity: null,
-    sortOrder: index,
+    sortOrder: 999,
     modifierGroups: [],
     demo: true,
-  };
-});
+  },
+];
 
 export const events: Array<{
   id: string;

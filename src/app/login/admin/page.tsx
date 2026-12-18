@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Admin sign in" };
 
 export default async function AdminLoginPage() {
   const access = await requireAdmin();
-  if (access) redirect("/admin/menu");
+  if (access) redirect("/admin");
 
   return (
     <div className="container-site py-16">

@@ -98,12 +98,6 @@ export async function HomeGoogleTestimonials() {
             {t("home.reviewsLeave")}
             <ArrowUpRight size={16} aria-hidden />
           </Link>
-          {!live && (
-            <p className="home-testimonials__note">{t("home.reviewsSampleNote")}</p>
-          )}
-          {live && (
-            <p className="home-testimonials__note home-testimonials__note--live">{t("home.reviewsLiveNote")}</p>
-          )}
         </div>
       </div>
     </section>

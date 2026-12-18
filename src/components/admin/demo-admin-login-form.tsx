@@ -28,7 +28,7 @@ export function DemoAdminLoginForm() {
       setLoading(false);
       return;
     }
-    router.push("/admin/menu");
+    router.push("/admin");
     router.refresh();
   }
 

@@ -6,7 +6,7 @@ import { useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { useI18n } from "@/components/i18n/locale-provider";
 import { homeServiceMenuCategories, type HomeServiceMenuCategory } from "@/config/home-service-menu";
-import { cn } from "@/lib/utils";
+import { cn, formatMoney } from "@/lib/utils";
 
 export function HomeServiceMenuGrid() {
   const { t } = useI18n();
@@ -25,6 +25,7 @@ export function HomeServiceMenuGrid() {
           ))}
         </div>
         <p className="home-service-menu__footer">
+          <span className="home-service-menu__price-note">{t("home.serviceMenuPriceNote")}</span>
           <Link href="/menu" className="home-service-menu__all-link">
             {t("home.serviceMenuViewAll")}
           </Link>
@@ -85,8 +86,11 @@ function ServiceMenuCard({ category }: { category: HomeServiceMenuCategory }) {
         <div className="home-service-menu__panel-inner">
           <ul className="home-service-menu__list">
             {category.items.map((item) => (
-              <li key={item}>
-                <span>{item}</span>
+              <li key={item.name}>
+                <span className="home-service-menu__list-row">
+                  <span className="home-service-menu__list-name">{item.name}</span>
+                  <span className="home-service-menu__list-price">{formatMoney(item.priceCents)}</span>
+                </span>
               </li>
             ))}
           </ul>

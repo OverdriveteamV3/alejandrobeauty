@@ -44,7 +44,9 @@ export async function HomeServiceHighlights() {
             return (
               <article key={item.title} className="home-highlights__cell">
                 <div className="home-highlights__icon-wrap">
-                  <Icon className="home-highlights__icon" />
+                  <span className="home-highlights__icon-slot">
+                    <Icon className="home-highlights__icon" />
+                  </span>
                 </div>
                 <h3 className="home-highlights__title">{item.title}</h3>
                 <p className="home-highlights__body">{item.body}</p>

@@ -1,2 +1,52 @@
-import Link from "next/link"; import { notFound } from "next/navigation"; import { ArrowUpRight,CalendarDays,CircleDollarSign,ShoppingBag,Users } from "lucide-react"; import { requireAdmin } from "@/lib/permissions/require-admin"; import { demoBusiness } from "@/config/business"; import { formatMoney } from "@/lib/utils"; import { AdminHeader } from "@/components/admin/admin-header"; import { RevenueChart } from "@/components/admin/revenue-chart";
-export default async function AdminOverview(){const access=await requireAdmin();if(!access)notFound();let revenue=0,orders=0,bookings=0,customers=0;let chart:{date:string;revenue:number;orders:number}[]=[];if(access?.client){const today=new Date();today.setHours(0,0,0,0);const{data}=await access.client.from("orders").select("total_cents,created_at").eq("business_id",demoBusiness.id).eq("payment_status","paid").gte("created_at",today.toISOString());revenue=data?.reduce((sum,order)=>sum+order.total_cents,0)??0;orders=data?.length??0;chart=[{date:"Today",revenue:revenue/100,orders}];const{count:bookingCount}=await access.client.from("bookings").select("id",{count:"exact",head:true}).eq("business_id",demoBusiness.id).gte("starts_at",new Date().toISOString());bookings=bookingCount??0;const{count:customerCount}=await access.client.from("customers").select("id",{count:"exact",head:true}).eq("business_id",demoBusiness.id);customers=customerCount??0}else{revenue=284650;orders=42;bookings=8;customers=164;chart=[{date:"Mon",revenue:1980,orders:31},{date:"Tue",revenue:2210,orders:34},{date:"Wed",revenue:1875,orders:28},{date:"Thu",revenue:2540,orders:39},{date:"Fri",revenue:3120,orders:47},{date:"Sat",revenue:3860,orders:58},{date:"Sun",revenue:2846.5,orders:42}]}return <><AdminHeader eyebrow="Today at a glance" title="Good morning, Morrow."><Link href="/" className="text-xs underline">View storefront <ArrowUpRight className="inline" size={13}/></Link></AdminHeader><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{[[CircleDollarSign,"Revenue today",formatMoney(revenue)],[ShoppingBag,"Orders today",String(orders)],[CalendarDays,"Upcoming bookings",String(bookings)],[Users,"Customers",String(customers)]].map(([Icon,label,value])=>{const I=Icon as typeof ShoppingBag;return <div key={label as string} className="border border-[#E2DCD3] bg-white p-5"><div className="flex items-center justify-between"><p className="text-xs text-[#7B7269]">{label as string}</p><I size={17} className="text-[#A34F3D]"/></div><p className="mt-4 font-serif text-3xl">{value as string}</p></div>})}</div><div className="mt-5 grid gap-5 xl:grid-cols-[1.5fr_.7fr]"><section className="border border-[#E2DCD3] bg-white p-6"><div className="mb-5 flex justify-between"><h2 className="font-serif text-2xl">Revenue overview</h2><span className="text-[10px] uppercase tracking-wider text-[#8B8177]">Last 7 days</span></div><RevenueChart data={chart}/></section><section className="border border-[#E2DCD3] bg-white p-6"><h2 className="font-serif text-2xl">Needs attention</h2><div className="mt-5 space-y-4 text-xs"><Link href="/admin/orders" className="flex justify-between border-b pb-4"><span>Orders to confirm</span><strong>{access.demo?5:0}</strong></Link><Link href="/admin/bookings" className="flex justify-between border-b pb-4"><span>Booking requests</span><strong>{access.demo?3:0}</strong></Link><Link href="/admin/catering" className="flex justify-between border-b pb-4"><span>Pending inquiries</span><strong>{access.demo?4:0}</strong></Link></div></section></div></>}
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowUpRight, Bell } from "lucide-react";
+import { requireAdmin } from "@/lib/permissions/require-admin";
+import { AdminHeader } from "@/components/admin/admin-header";
+import { SalonOverviewBoard } from "@/components/admin/salon/salon-overview-board";
+import {
+  listRecentSales,
+  listSalonBookings,
+  listSalonContacts,
+} from "@/lib/salon-crm/demo-store";
+
+export default async function AdminOverview() {
+  const access = await requireAdmin();
+  if (!access) notFound();
+
+  const bookings = await listSalonBookings();
+  const contacts = await listSalonContacts();
+  const sales = await listRecentSales(bookings);
+  const websiteBookings = bookings.filter((b) => b.source === "website").length;
+  const newContacts = contacts.filter((c) => c.source === "website" && c.status === "new").length;
+
+  return (
+    <>
+      <AdminHeader eyebrow="Salon CRM" title="Business overview">
+        <div className="flex items-center gap-3">
+          <span className="hidden rounded-full border border-border bg-background px-3 py-1.5 text-[10px] uppercase tracking-wider text-muted-foreground sm:inline">
+            Last 30 days
+          </span>
+          <span className="relative inline-flex min-h-10 min-w-10 items-center justify-center rounded-full border border-border bg-background text-foreground">
+            <Bell size={16} strokeWidth={1.6} />
+            {websiteBookings + newContacts > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold text-white">
+                {websiteBookings + newContacts}
+              </span>
+            )}
+          </span>
+          <Link href="/" className="text-xs underline">
+            View storefront <ArrowUpRight className="inline" size={13} />
+          </Link>
+        </div>
+      </AdminHeader>
+      <SalonOverviewBoard
+        bookings={bookings}
+        contacts={contacts}
+        sales={sales}
+        websiteBookings={websiteBookings}
+        newContacts={newContacts}
+      />
+    </>
+  );
+}

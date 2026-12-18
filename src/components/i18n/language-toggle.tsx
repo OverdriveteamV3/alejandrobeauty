@@ -23,7 +23,9 @@ export function LanguageToggle({ className, variant = "header" }: LanguageToggle
     <div
       className={cn(
         "inline-flex items-center border p-px",
-        isHeader ? "rounded-[4px] border-white/20 bg-black/35" : "rounded-full border-[#E9E0D4] bg-white p-0.5",
+        isHeader
+          ? "rounded-[4px] border-white/20 bg-black/35"
+          : "rounded-full border-border bg-background p-0.5",
         className,
       )}
       role="group"
@@ -46,10 +48,10 @@ export function LanguageToggle({ className, variant = "header" }: LanguageToggle
               active
                 ? isHeader
                   ? "bg-[var(--primary)] text-white shadow-sm"
-                  : "bg-[#3E2723] text-[#FAF6EF]"
+                  : "bg-primary text-white shadow-sm"
                 : isHeader
                   ? "text-white/55 hover:bg-white/5 hover:text-white/90"
-                  : "text-[#625B55] hover:bg-[#F0EAE2]",
+                  : "text-muted-foreground hover:bg-surface",
             )}
           >
             {option.label}
