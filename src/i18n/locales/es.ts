@@ -181,6 +181,7 @@ export const es: MessageShape<typeof en> = {
       overview: "Resumen",
       orders: "Ventas",
       bookings: "Citas",
+      stylists: "Estilistas",
       menu: "Servicios",
       categories: "Categorías",
       customers: "Clientes",

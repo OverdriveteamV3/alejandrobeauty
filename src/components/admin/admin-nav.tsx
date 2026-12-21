@@ -11,6 +11,7 @@ import {
   Settings,
   ShoppingBag,
   Users,
+  UserRound,
   X,
 } from "lucide-react";
 import { useState } from "react";
@@ -20,6 +21,7 @@ import { useI18n } from "@/components/i18n/locale-provider";
 const links = [
   ["overview", "/admin", LayoutDashboard],
   ["bookings", "/admin/bookings", CalendarDays],
+  ["stylists", "/admin/stylists", UserRound],
   ["customers", "/admin/customers", Users],
   ["menu", "/admin/menu", BookOpen],
   ["contacts", "/admin/contacts", Mail],

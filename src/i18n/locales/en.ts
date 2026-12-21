@@ -179,6 +179,7 @@ export const en = {
       overview: "Overview",
       orders: "Sales",
       bookings: "Appointments",
+      stylists: "Stylists",
       menu: "Services",
       categories: "Categories",
       customers: "Clients",

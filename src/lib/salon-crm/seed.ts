@@ -1,4 +1,50 @@
-import type { SalonBookingRecord, SalonContactRecord, SalonSaleRecord } from "@/lib/salon-crm/types";
+import type {
+  SalonBookingRecord,
+  SalonContactRecord,
+  SalonSaleRecord,
+  SalonStylistPayoutRecord,
+  SalonStylistRecord,
+} from "@/lib/salon-crm/types";
+
+export const SEED_STYLIST_PAYOUTS: SalonStylistPayoutRecord[] = [
+  {
+    id: "seed-payout-alejandro-1",
+    stylistId: "seed-stylist-alejandro",
+    amountCents: 185000,
+    note: "December commission — color & cuts",
+    paidAt: "2025-12-15",
+    createdAt: "2025-12-15T18:00:00.000Z",
+  },
+  {
+    id: "seed-payout-studio-1",
+    stylistId: "seed-stylist-studio",
+    amountCents: 42000,
+    note: "Nails & assist — period ending Dec 1",
+    paidAt: "2025-12-05",
+    createdAt: "2025-12-05T16:00:00.000Z",
+  },
+];
+
+export const SEED_STYLISTS: SalonStylistRecord[] = [
+  {
+    id: "seed-stylist-alejandro",
+    name: "Alejandro Labrador",
+    role: "Lead stylist & owner",
+    email: "hello@alejandrolabrador.com",
+    phone: "(718) 555-0100",
+    active: true,
+    createdAt: "2025-06-01T12:00:00.000Z",
+  },
+  {
+    id: "seed-stylist-studio",
+    name: "Studio team",
+    role: "Support & nails",
+    email: "",
+    phone: "",
+    active: true,
+    createdAt: "2025-06-01T12:00:00.000Z",
+  },
+];
 
 export const SEED_BOOKINGS: SalonBookingRecord[] = [
   {

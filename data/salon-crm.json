@@ -1,4 +1,54 @@
 {
-  "bookings": [],
-  "contacts": []
+  "bookings": [
+    {
+      "id": "adm-11965bcc-4ec8-4ed0-8049-bba0ac237abd",
+      "source": "admin",
+      "customerName": "Maria Diaz",
+      "customerEmail": "Diaz@gmail.com",
+      "customerPhone": "(212) 457-8554",
+      "serviceName": "Styling Haircut / Trim",
+      "categoryId": "hair-style",
+      "stylist": "Erick",
+      "startsAt": "2026-12-21T18:30:00.000Z",
+      "durationMinutes": 225,
+      "quoteCents": 5500,
+      "depositCents": 0,
+      "status": "confirmed",
+      "notes": "",
+      "createdAt": "2026-12-21T19:08:36.956Z"
+    },
+    {
+      "id": "adm-534fc5d7-778a-49d8-9837-248fee67f0c6",
+      "source": "admin",
+      "customerName": "George Danz",
+      "customerEmail": "danz@outlook.com",
+      "customerPhone": "(212) 569-5541",
+      "serviceName": "Wash & Blow Dry",
+      "categoryId": "hair-style",
+      "stylist": "Alejandro Labrador",
+      "startsAt": "2026-12-21T15:30:00.000Z",
+      "durationMinutes": 135,
+      "quoteCents": 6000,
+      "depositCents": 0,
+      "status": "confirmed",
+      "notes": "",
+      "createdAt": "2026-12-21T19:15:27.779Z"
+    }
+  ],
+  "contacts": [],
+  "stylists": [
+    {
+      "id": "sty-7e84e3ce-de12-4c4a-b67f-858d86c6aa6b",
+      "name": "Erick",
+      "role": "Nail tech",
+      "email": "eric@gmail.com",
+      "phone": "(917) 522-1450",
+      "active": true,
+      "createdAt": "2026-12-21T19:08:13.338Z"
+    }
+  ],
+  "bookingStatusOverrides": {},
+  "bookingStartsAtOverrides": {},
+  "bookingDeletedIds": [],
+  "stylistPayouts": []
 }

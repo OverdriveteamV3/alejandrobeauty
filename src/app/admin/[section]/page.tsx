@@ -12,9 +12,16 @@ import { MediaManager } from "@/components/admin/media-manager";
 import { SalonAppointmentsCalendar } from "@/components/admin/salon/salon-appointments-calendar";
 import { SalonClientsBoard } from "@/components/admin/salon/salon-clients-board";
 import { SalonContactsInbox } from "@/components/admin/salon/salon-contacts-inbox";
+import { SalonStylistsBoard } from "@/components/admin/salon/salon-stylists-board";
 import { catalogService } from "@/services/catalog/catalog-service";
 import { getFeaturedSlugs } from "@/lib/catalog/catalog-store";
-import { listSalonBookings, listSalonContacts } from "@/lib/salon-crm/demo-store";
+import {
+  listActiveStylistNames,
+  listSalonBookings,
+  listSalonContacts,
+  listSalonStylists,
+  listStylistPayouts,
+} from "@/lib/salon-crm/demo-store";
 import { OVERVIEW_CHART_REVENUE } from "@/lib/salon-crm/seed";
 
 const titles = {
@@ -23,6 +30,7 @@ const titles = {
   menu: "Services & pricing",
   categories: "Categories",
   customers: "Clients",
+  stylists: "Stylists",
   contacts: "Contact inbox",
   events: "Events",
   locations: "Locations",
@@ -43,6 +51,9 @@ export default async function AdminSection({ params }: PageProps<"/admin/[sectio
   const featuredSlugs = await getFeaturedSlugs();
   const salonBookings = await listSalonBookings();
   const salonContacts = await listSalonContacts();
+  const salonStylists = await listSalonStylists();
+  const stylistPayouts = await listStylistPayouts();
+  const stylistNames = await listActiveStylistNames();
 
   let orders: AdminOrder[] = [];
   let media: {
@@ -132,7 +143,10 @@ export default async function AdminSection({ params }: PageProps<"/admin/[sectio
         </Suspense>
       )}
       {section === "bookings" && (
-        <SalonAppointmentsCalendar appointments={calendarAppointments} />
+        <SalonAppointmentsCalendar appointments={calendarAppointments} stylists={stylistNames} />
+      )}
+      {section === "stylists" && (
+        <SalonStylistsBoard stylists={salonStylists} bookings={salonBookings} payouts={stylistPayouts} />
       )}
       {section === "contacts" && <SalonContactsInbox contacts={salonContacts} />}
       {section === "customers" && (

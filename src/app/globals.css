@@ -1503,6 +1503,182 @@ select:not([multiple]):not([size]):disabled {
   display: grid;
   gap: 1rem;
 }
+.salon-admin-calendar-topbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  width: 100%;
+  grid-column: 1 / -1;
+}
+.salon-admin-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: color-mix(in srgb, var(--foreground) 42%, transparent);
+  backdrop-filter: blur(3px);
+}
+.salon-admin-modal {
+  width: min(100%, 36rem);
+  max-height: min(90dvh, 52rem);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--background);
+  box-shadow: 0 24px 48px color-mix(in srgb, var(--foreground) 18%, transparent);
+}
+.salon-admin-modal__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.15rem 1.25rem 0.85rem;
+  border-bottom: 1px solid var(--border);
+}
+.salon-admin-modal__eyebrow {
+  margin: 0;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.salon-admin-modal__title {
+  margin: 0.25rem 0 0;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 500;
+}
+.salon-admin-modal--wide {
+  width: min(100%, 40rem);
+}
+.salon-admin-modal__body {
+  padding: 1rem 1.25rem 1.15rem;
+}
+.salon-admin-modal__form {
+  padding: 1rem 1.25rem 1.15rem;
+}
+.salon-admin-appointment-detail__contact {
+  margin-top: 1rem;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+.salon-admin-appointment-detail__contact p {
+  margin: 0.25rem 0 0;
+}
+.salon-admin-appointment-detail__notes {
+  margin: 0.85rem 0 0;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--foreground);
+}
+.salon-admin-appointment-detail__foot {
+  margin-top: 1.25rem;
+  justify-content: space-between;
+}
+.salon-admin-appointment-detail__delete-confirm {
+  margin-top: 1.25rem;
+  padding: 0.85rem;
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--error) 25%, var(--border));
+  background: color-mix(in srgb, var(--error) 6%, var(--background));
+  font-size: 0.78rem;
+}
+.salon-admin-appointment-detail__delete-confirm p {
+  margin: 0 0 0.65rem;
+}
+.salon-admin-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.5rem;
+  padding: 0 0.9rem;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--error);
+  color: white;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.salon-admin-btn-danger-outline {
+  color: var(--error);
+  border-color: color-mix(in srgb, var(--error) 35%, var(--border));
+}
+.salon-admin-btn-danger-outline:hover {
+  background: color-mix(in srgb, var(--error) 8%, var(--background));
+}
+.salon-admin-modal__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+.salon-admin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.salon-admin-field--full {
+  grid-column: 1 / -1;
+}
+.salon-admin-field input,
+.salon-admin-field select,
+.salon-admin-field textarea,
+.salon-admin-field__input {
+  min-height: 2.65rem;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--background);
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--foreground);
+  outline: none;
+}
+.salon-admin-field textarea {
+  min-height: 5.5rem;
+  resize: vertical;
+}
+.salon-admin-field input:focus,
+.salon-admin-field select:focus,
+.salon-admin-field textarea:focus,
+.salon-admin-field__input:focus {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 14%, transparent);
+}
+.salon-admin-modal__error {
+  margin: 0.85rem 0 0;
+  font-size: 0.78rem;
+  color: var(--error);
+}
+.salon-admin-modal__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+}
+@media (max-width: 520px) {
+  .salon-admin-modal__grid {
+    grid-template-columns: 1fr;
+  }
+}
 @media (min-width: 1280px) {
   .salon-admin-calendar-layout {
     grid-template-columns: 1fr 18rem;
@@ -1520,24 +1696,86 @@ select:not([multiple]):not([size]):disabled {
 .salon-admin-calendar-toolbar {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 1rem 1.5rem;
   grid-column: 1 / -1;
   padding: 1rem 1.15rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   background: var(--background);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--foreground) 4%, transparent);
 }
-.salon-admin-pill {
-  padding: 0.35rem 0.75rem;
-  border-radius: 999px;
-  border: 1px solid var(--border);
+.salon-admin-calendar-toolbar__nav {
+  min-width: 0;
+}
+.salon-admin-calendar-toolbar__eyebrow {
+  margin: 0;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--muted-foreground);
 }
-.salon-admin-pill--active {
-  border-color: transparent;
-  background: var(--brand-gradient);
-  color: white;
+.salon-admin-calendar-toolbar__range {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+.salon-admin-calendar-toolbar__label {
+  min-width: 10rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+  text-align: center;
+}
+.salon-admin-calendar-toolbar__label--day {
+  min-width: 14rem;
+  font-size: 0.82rem;
+}
+.salon-admin-view-switch {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: stretch;
+  gap: 0.125rem;
+  padding: 0.2rem;
+  border-radius: 0.625rem;
+  border: 1px solid color-mix(in srgb, var(--border) 90%, transparent);
+  background: color-mix(in srgb, var(--muted-foreground) 6%, var(--background));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--foreground) 5%, transparent);
+}
+.salon-admin-view-switch button {
+  min-width: 3.65rem;
+  padding: 0.5rem 0.95rem;
+  border: none;
+  border-radius: 0.45rem;
+  background: transparent;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.salon-admin-view-switch button:hover:not(.is-active) {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--background) 70%, transparent);
+}
+.salon-admin-view-switch button.is-active {
+  background: var(--background);
+  color: var(--foreground);
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--foreground) 10%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--border) 55%, transparent);
+}
+.salon-admin-view-switch button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--primary) 55%, transparent);
+  outline-offset: 2px;
 }
 .salon-admin-icon-btn {
   display: inline-flex;
@@ -1549,6 +1787,20 @@ select:not([multiple]):not([size]):disabled {
   border: 1px solid var(--border);
   background: var(--background);
   color: var(--foreground);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease;
+}
+.salon-admin-icon-btn:hover {
+  border-color: color-mix(in srgb, var(--primary) 25%, var(--border));
+  background: color-mix(in srgb, var(--primary) 6%, var(--background));
+  color: var(--primary);
+}
+.salon-admin-icon-btn:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--primary) 55%, transparent);
+  outline-offset: 2px;
 }
 .salon-admin-calendar-grid-wrap {
   overflow-x: auto;
@@ -1556,29 +1808,302 @@ select:not([multiple]):not([size]):disabled {
   border-radius: var(--radius-card);
   background: var(--background);
 }
+.salon-admin-calendar-grid-wrap--day {
+  overflow-x: auto;
+}
+.salon-admin-calendar-day-team {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+.salon-admin-day-schedule-strip {
+  display: flex;
+  gap: 0.45rem;
+  overflow-x: auto;
+  padding: 0.15rem 0.05rem 0.35rem;
+  scrollbar-width: thin;
+}
+.salon-admin-day-schedule-strip__tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.12rem;
+  flex: 0 0 auto;
+  min-width: 8.5rem;
+  max-width: 11rem;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+  font-size: 0.65rem;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.salon-admin-day-schedule-strip__tab.is-active {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 25%, transparent);
+}
+.salon-admin-day-schedule-strip__tab:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--primary) 55%, transparent);
+  outline-offset: 2px;
+}
+.salon-admin-day-schedule-strip__range {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+.salon-admin-day-schedule-strip__client {
+  font-weight: 600;
+  font-size: 0.72rem;
+}
+.salon-admin-day-schedule-strip__service {
+  opacity: 0.88;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.salon-admin-calendar-grid-wrap--day-team {
+  overflow-x: auto;
+}
+.salon-admin-calendar-grid--day-team {
+  min-width: min(100%, 42rem);
+}
+.salon-admin-calendar-grid__corner--day-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 0.55rem 0.35rem;
+}
+.salon-admin-calendar-grid__corner--day-date.is-today .salon-admin-calendar-grid__day-num {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 14%, white);
+  color: var(--primary);
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.salon-admin-calendar-grid__team-head {
+  min-height: 3.1rem;
+}
+.salon-admin-calendar-grid__team-name {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--foreground);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.salon-admin-calendar-grid-wrap--month {
+  overflow: hidden;
+}
 .salon-admin-calendar-grid {
   display: grid;
   grid-template-columns: 3.25rem repeat(7, minmax(7.5rem, 1fr));
   min-width: 58rem;
+}
+.salon-admin-calendar-grid--day {
+  min-width: auto;
 }
 .salon-admin-calendar-grid__corner {
   border-bottom: 1px solid var(--border);
   border-right: 1px solid var(--border);
 }
 .salon-admin-calendar-grid__day-head {
-  padding: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 0.55rem 0.35rem;
   text-align: center;
   border-bottom: 1px solid var(--border);
   border-right: 1px solid var(--border);
   font-size: 0.68rem;
+  line-height: 1.2;
 }
-.salon-admin-calendar-grid__day-head strong {
+.salon-admin-calendar-grid__day-name {
   display: block;
-  font-size: 1.1rem;
-  margin-top: 0.15rem;
-}
-.salon-admin-calendar-grid__day-head.is-closed {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--muted-foreground);
+}
+.salon-admin-calendar-grid__day-num {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+}
+.salon-admin-calendar-grid__day-head.is-closed .salon-admin-calendar-grid__day-name,
+.salon-admin-calendar-grid__day-head.is-closed .salon-admin-calendar-grid__day-num {
+  color: var(--muted-foreground);
+}
+.salon-admin-calendar-grid__day-head.is-today {
+  background: color-mix(in srgb, var(--primary) 5%, var(--background));
+}
+.salon-admin-calendar-grid__day-head.is-today .salon-admin-calendar-grid__day-name {
+  color: color-mix(in srgb, var(--primary) 70%, var(--foreground));
+}
+.salon-admin-calendar-grid__day-head.is-today .salon-admin-calendar-grid__day-num {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 14%, white);
+  color: var(--primary);
+}
+.salon-admin-calendar-card--detailed {
+  font-size: 0.68rem;
+  padding: 0.5rem 0.6rem;
+}
+.salon-admin-calendar-card--detailed strong {
+  font-size: 0.82rem;
+}
+.salon-admin-calendar-card__meta {
+  font-size: 0.62rem;
+  opacity: 0.85;
+}
+.salon-admin-calendar-month {
+  padding: 0.35rem 0.5rem 0.75rem;
+  min-width: 0;
+}
+.salon-admin-calendar-month__weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.25rem;
+  padding: 0 0.25rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.salon-admin-calendar-month__weekday {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--muted-foreground);
+}
+.salon-admin-calendar-month__cells {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 1px;
+  margin-top: 0.35rem;
+  background: color-mix(in srgb, var(--border) 65%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  border-radius: 0.65rem;
+  overflow: hidden;
+}
+.salon-admin-calendar-month__cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-height: 6.75rem;
+  padding: 0.35rem;
+  background: var(--background);
+}
+.salon-admin-calendar-month__cell.is-outside {
+  background: color-mix(in srgb, var(--surface) 50%, var(--background));
+}
+.salon-admin-calendar-month__cell.is-outside .salon-admin-calendar-month__day-btn {
+  color: var(--muted-foreground);
+  opacity: 0.55;
+}
+.salon-admin-calendar-month__cell.is-closed {
+  background: color-mix(in srgb, var(--surface) 70%, var(--background));
+}
+.salon-admin-calendar-month__cell.is-today .salon-admin-calendar-month__day-btn {
+  background: color-mix(in srgb, var(--primary) 12%, white);
+  color: var(--primary);
+}
+.salon-admin-calendar-month__day-btn {
+  align-self: flex-end;
+  min-width: 1.65rem;
+  min-height: 1.65rem;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--foreground);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.salon-admin-calendar-month__day-btn:hover {
+  background: color-mix(in srgb, var(--muted-foreground) 10%, var(--background));
+}
+.salon-admin-calendar-month__events {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  flex: 1;
+  min-height: 0;
+}
+.salon-admin-calendar-month__muted {
+  font-size: 0.58rem;
+  color: var(--muted-foreground);
+}
+.salon-admin-calendar-month__chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  width: 100%;
+  padding: 0.2rem 0.35rem;
+  border: 1px solid;
+  border-radius: 0.35rem;
+  font-size: 0.58rem;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+}
+.salon-admin-calendar-month__chip.is-selected {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+.salon-admin-calendar-month__chip-time {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.salon-admin-calendar-month__chip-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.salon-admin-calendar-month__more {
+  align-self: flex-start;
+  padding: 0.1rem 0.25rem;
+  border: none;
+  border-radius: 0.25rem;
+  background: transparent;
+  font-size: 0.58rem;
+  font-weight: 600;
+  color: var(--primary);
+  cursor: pointer;
+}
+.salon-admin-calendar-month__more:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+@media (min-width: 1280px) {
+  .salon-admin-calendar-grid-wrap--month {
+    grid-column: 1;
+    grid-row: 2;
+  }
 }
 .salon-admin-calendar-grid__times {
   border-right: 1px solid var(--border);
@@ -1648,6 +2173,20 @@ select:not([multiple]):not([size]):disabled {
 .salon-admin-calendar-card.is-selected {
   outline: 2px solid var(--primary);
   outline-offset: 1px;
+}
+.salon-admin-calendar-card[draggable="true"] {
+  cursor: grab;
+  touch-action: none;
+}
+.salon-admin-calendar-card.is-dragging {
+  cursor: grabbing;
+  opacity: 0.42;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--foreground) 16%, transparent);
+}
+.salon-admin-calendar-grid__column.is-drop-target:not(.is-closed) {
+  outline: 2px dashed color-mix(in srgb, var(--primary) 50%, transparent);
+  outline-offset: -2px;
+  background-color: color-mix(in srgb, var(--primary) 4%, var(--background));
 }
 .salon-admin-calendar-card__amount {
   font-weight: 700;
@@ -1745,6 +2284,19 @@ select:not([multiple]):not([size]):disabled {
   font-size: 0.72rem;
   font-weight: 600;
 }
+.salon-admin-btn-primary--inline {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: auto;
+  max-width: max-content;
+  padding: 0 0.9rem;
+  min-height: 2.15rem;
+  font-size: 0.68rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
 .salon-admin-btn-outline {
   display: inline-flex;
   align-items: center;
@@ -1756,6 +2308,153 @@ select:not([multiple]):not([size]):disabled {
   background: var(--background);
   font-size: 0.72rem;
   color: var(--foreground);
+  cursor: pointer;
+}
+.salon-stylists-form__field {
+  margin-top: 0.75rem;
+}
+.salon-stylists-form__submit {
+  margin-top: 1rem;
+  width: 100%;
+  justify-content: center;
+}
+.salon-stylists-row__identity {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 600;
+}
+.salon-stylists-row__contact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.68rem;
+  color: var(--muted-foreground);
+}
+.salon-stylists-row--inactive td {
+  opacity: 0.62;
+}
+.salon-stylists-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+.salon-stylists-status--active {
+  color: color-mix(in srgb, var(--primary) 75%, var(--foreground));
+}
+.salon-stylists-status--inactive {
+  color: var(--muted-foreground);
+}
+.salon-stylists-toggle {
+  margin-left: auto;
+}
+.salon-stylists-row__open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--radius);
+}
+.salon-stylists-row__open:hover .salon-stylists-row__identity {
+  color: var(--primary);
+}
+.salon-admin-modal--tall {
+  max-height: min(92dvh, 56rem);
+}
+.salon-stylist-detail__head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.salon-stylist-detail__role {
+  margin: 0.2rem 0 0;
+  font-size: 0.72rem;
+  color: var(--muted-foreground);
+}
+.salon-stylist-detail__stats {
+  display: grid;
+  gap: 0.65rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 720px) {
+  .salon-stylist-detail__stats {
+    grid-template-columns: 1fr;
+  }
+}
+.salon-stylist-stat-card {
+  padding: 0.75rem 0.85rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.salon-stylist-stat-card svg {
+  color: var(--muted-foreground);
+}
+.salon-stylist-stat-card--accent {
+  border-color: color-mix(in srgb, var(--primary) 22%, var(--border));
+  background: color-mix(in srgb, var(--primary) 6%, var(--background));
+}
+.salon-stylist-stat-card__label {
+  margin: 0.4rem 0 0;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.salon-stylist-stat-card__value {
+  margin: 0.15rem 0 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.salon-stylist-stat-card__meta {
+  margin: 0.25rem 0 0;
+  font-size: 0.62rem;
+  color: var(--muted-foreground);
+}
+.salon-stylist-detail__section {
+  margin-top: 1.25rem;
+}
+.salon-stylist-detail__section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.65rem;
+}
+.salon-stylist-detail__section h3 {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.salon-stylist-detail__empty {
+  margin: 0;
+  padding: 0.85rem 0;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+.salon-stylist-detail__table {
+  margin-top: 0.25rem;
+}
+.salon-stylist-payout-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-bottom: 0.85rem;
+  padding: 0.75rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 80%, var(--background));
+}
+.salon-stylist-payout-form .salon-admin-btn-primary--inline {
+  grid-column: 1 / -1;
+  justify-content: center;
 }
 
 @media (prefers-reduced-motion: reduce) {

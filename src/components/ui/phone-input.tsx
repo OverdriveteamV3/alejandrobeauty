@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 export type PhoneInputProps = Omit<ComponentPropsWithoutRef<"input">, "type" | "inputMode">;
 
 export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function PhoneInput(
-  { className, onChange, onBlur, defaultValue, required, ...props },
+  { className, onChange, onBlur, defaultValue, required, value, ...props },
   ref,
 ) {
   const applyFormat = useCallback((el: HTMLInputElement) => {
@@ -48,6 +48,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
     defaultValue !== undefined && defaultValue !== null && String(defaultValue).length > 0
       ? formatUSPhone(String(defaultValue))
       : undefined;
+  const controlled = value !== undefined;
 
   return (
     <input
@@ -56,13 +57,13 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
       inputMode="tel"
       autoComplete={props.autoComplete ?? "tel"}
       placeholder="(555) 555-5555"
-      defaultValue={initial}
       required={required}
       minLength={required ? 14 : undefined}
       title={required ? "Enter a 10-digit US phone number" : undefined}
       className={cn("tabular-nums", className)}
       onChange={handleChange}
       onBlur={handleBlur}
+      {...(controlled ? { value } : { defaultValue: initial })}
       {...props}
     />
   );
